@@ -578,3 +578,21 @@
 .admin-cliente-metricas article{padding:18px;border:1px solid #494940;border-radius:13px;background:#30312b;display:flex;flex-direction:column;gap:8px;min-width:0}
 .admin-cliente-metricas span{font-size:11px;color:#aaa99f}.admin-cliente-metricas strong{font-size:clamp(18px,2vw,25px);color:#f0d17a;white-space:nowrap}.admin-cliente-metricas strong.cobrado{color:#9bd2a5}.admin-cliente-metricas strong.pendiente{color:#e7bd63}
 @media(max-width:700px){.admin-cliente-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-cliente-metricas article:first-child{grid-column:1/-1}}
+
+/* Mejoras de contraste y legibilidad en formularios administrativos */
+.admin-page input,.admin-page select,.admin-page textarea,.admin-order-form input,.admin-order-form select,.admin-order-form textarea{color:#20211f!important;background:#fff!important;border:1px solid #c9c9c2!important;box-shadow:0 1px 2px #00000008;}
+.admin-page input::placeholder,.admin-page textarea::placeholder,.admin-order-form input::placeholder,.admin-order-form textarea::placeholder{color:#85867f!important;opacity:1}
+.admin-form-venta-nueva{background:#ecece7!important;border:1px solid #d8d8d1;box-shadow:0 8px 22px #0000000a}
+.admin-linea-agregar,.admin-carga-manual,.admin-carrito-venta,.admin-resumen-venta{background:#fff!important;border-color:#d8d8d1!important;box-shadow:0 2px 8px #00000006}
+.admin-linea-agregar select,.admin-pago-grid select,.admin-pago-grid input,.admin-carga-manual input,.admin-resumen-venta input,.admin-producto-buscador input,.admin-producto-seleccionado input{background:#fff!important;color:#222!important;border:1px solid #c7c7c0!important;min-height:43px}
+.admin-form-venta textarea{background:#fff!important;color:#222!important;border:1px solid #c7c7c0!important}
+.admin-cliente-card-wrap{display:block;padding:0;overflow:hidden}
+.admin-cliente-card-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;color:inherit;text-decoration:none}
+.admin-cliente-delete{margin:0 16px 12px;padding:6px 10px;border:1px solid #e2c7c3;border-radius:7px;background:#fff8f7;color:#9b3c32;font-size:11px;font-weight:700;cursor:pointer}
+.admin-cliente-edit-toggle{margin-top:10px;border:0;background:transparent;color:#765900;text-decoration:underline;font-size:12px;font-weight:800;cursor:pointer;padding:4px 0}
+.admin-cliente-edit-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 16px;padding:16px;background:#fff;border:1px solid #deded7;border-radius:12px}
+.admin-cliente-edit-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;color:#444}
+.admin-cliente-edit-form input,.admin-cliente-edit-form textarea{width:100%;min-height:42px;padding:10px 12px;border:1px solid #c9c9c2;border-radius:8px;background:#fff;color:#222;font:inherit}
+.admin-cliente-edit-form label:nth-child(4),.admin-cliente-edit-form button{grid-column:1/-1}
+.admin-cliente-edit-form button{padding:11px 14px;border:0;border-radius:8px;background:#1d1e1b;color:#fff;font-weight:800;cursor:pointer}
+@media(max-width:600px){.admin-cliente-edit-form{grid-template-columns:1fr}.admin-cliente-edit-form label,.admin-cliente-edit-form button{grid-column:1}}

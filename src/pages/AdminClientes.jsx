@@ -39,6 +39,22 @@ function AdminClientes() {
     cargar();
   }, []);
 
+  async function eliminarCliente(c) {
+    const comprobantes = await supabase.from("comprobantes_ventas").select("id").eq("cliente_id", c.id);
+    if (comprobantes.error) { window.alert(comprobantes.error.message); return; }
+    const cantidad = comprobantes.data?.length || 0;
+    if (!window.confirm(`¿Eliminar a ${c.nombre}? También se eliminarán ${cantidad} comprobante(s) y sus registros históricos de venta. Los pedidos web asociados quedarán sin cliente vinculado. Esta acción no se puede deshacer.`)) return;
+    if (cantidad) {
+      const { error } = await supabase.from("comprobantes_ventas").delete().eq("cliente_id", c.id);
+      if (error) { window.alert(`No se pudieron eliminar sus comprobantes: ${error.message}`); return; }
+    }
+    const { error: ventasError } = await supabase.from("ventas_clientes").delete().eq("cliente_id", c.id);
+    if (ventasError) { window.alert(ventasError.message); return; }
+    const { error: clienteError } = await supabase.from("clientes").delete().eq("id", c.id);
+    if (clienteError) { window.alert(clienteError.message); return; }
+    cargar();
+  }
+
   function totalDe(clienteId) {
     return ventas
       .filter((v) => v.cliente_id === clienteId)
@@ -142,19 +158,13 @@ function AdminClientes() {
       ) : (
         <div className="admin-clientes-lista">
           {clientesFiltrados.map((c) => (
-            <Link
-              to={`/admin/clientes/${c.id}`}
-              key={c.id}
-              className="admin-cliente-card"
-            >
-              <div>
-                <strong>{c.nombre}</strong>
-                {c.direccion && <p>{c.direccion}</p>}
-              </div>
-              <strong className="admin-cliente-total">
-                ${totalDe(c.id).toLocaleString("es-AR")}
-              </strong>
-            </Link>
+            <article key={c.id} className="admin-cliente-card admin-cliente-card-wrap">
+              <Link to={`/admin/clientes/${c.id}`} className="admin-cliente-card-link">
+                <div><strong>{c.nombre}</strong>{c.direccion && <p>{c.direccion}</p>}{c.telefono && <p>{c.telefono}</p>}</div>
+                <strong className="admin-cliente-total">${totalDe(c.id).toLocaleString("es-AR")}</strong>
+              </Link>
+              <button type="button" className="admin-cliente-delete" onClick={() => eliminarCliente(c)}>Eliminar</button>
+            </article>
           ))}
         </div>
       )}

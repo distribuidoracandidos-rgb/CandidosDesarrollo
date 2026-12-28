@@ -41,6 +41,8 @@ function AdminClienteDetalle() {
   const [abonado, setAbonado] = useState("0");
   const [notas, setNotas] = useState("");
   const [comprobante, setComprobante] = useState(null);
+  const [editandoCliente, setEditandoCliente] = useState(false);
+  const [datosEdicion, setDatosEdicion] = useState({ nombre: "", telefono: "", direccion: "", notas: "" });
 
   const cargar = useCallback(async () => {
     if (!supabase) {
@@ -56,6 +58,7 @@ function AdminClienteDetalle() {
       supabase.from("ventas_clientes").select("*").eq("cliente_id", id).order("fecha", { ascending: false }),
     ]);
     setCliente(dataCliente || null);
+    if (dataCliente) setDatosEdicion({ nombre: dataCliente.nombre || "", telefono: dataCliente.telefono || "", direccion: dataCliente.direccion || "", notas: dataCliente.notas || "" });
     setVentas(dataVentas || []);
     setVentasAntiguas(antiguas || []);
     if (errorCliente) setError(`No se pudo cargar el cliente: ${errorCliente.message}`);
@@ -86,6 +89,14 @@ function AdminClienteDetalle() {
     setCarrito([]); setDescuento("0"); setFormaPago("Efectivo"); setAbonado("0"); setNotas("");
     setProductoSeleccionado(null); setFormato(null); setBusqueda(""); setCantidad(1);
     setManual({ producto: "", formato: "Unidad", cantidad: 1, precio: "" });
+  }
+
+  async function guardarDatosCliente(e) {
+    e.preventDefault();
+    if (!datosEdicion.nombre.trim()) { setError("El nombre del cliente es obligatorio."); return; }
+    const { data, error: updateError } = await supabase.from("clientes").update({ nombre: datosEdicion.nombre.trim(), telefono: datosEdicion.telefono.trim() || null, direccion: datosEdicion.direccion.trim() || null, notas: datosEdicion.notas.trim() || null }).eq("id", id).select().single();
+    if (updateError) { setError(`No se pudieron guardar los datos: ${updateError.message}`); return; }
+    setCliente(data); setEditandoCliente(false); setError("");
   }
 
   async function guardarVenta(e) {
@@ -160,7 +171,9 @@ function AdminClienteDetalle() {
       <main className="admin-cliente-detalle-content">
       <div className="admin-cliente-info">
         {cliente.direccion && <p>📍 {cliente.direccion}</p>}{cliente.telefono && <p>📞 {cliente.telefono}</p>}{cliente.notas && <p className="admin-cliente-notas">📝 {cliente.notas}</p>}
+        <button type="button" className="admin-cliente-edit-toggle" onClick={() => { setEditandoCliente(!editandoCliente); setDatosEdicion({ nombre: cliente.nombre || "", telefono: cliente.telefono || "", direccion: cliente.direccion || "", notas: cliente.notas || "" }); }}> {editandoCliente ? "Cancelar edición" : "Editar datos del cliente"} </button>
       </div>
+      {editandoCliente && <form className="admin-cliente-edit-form" onSubmit={guardarDatosCliente}><label>Nombre<input value={datosEdicion.nombre} onChange={e=>setDatosEdicion({...datosEdicion,nombre:e.target.value})} required /></label><label>Teléfono<input value={datosEdicion.telefono} onChange={e=>setDatosEdicion({...datosEdicion,telefono:e.target.value})} /></label><label>Dirección<input value={datosEdicion.direccion} onChange={e=>setDatosEdicion({...datosEdicion,direccion:e.target.value})} /></label><label>Notas<textarea value={datosEdicion.notas} onChange={e=>setDatosEdicion({...datosEdicion,notas:e.target.value})} /></label><button type="submit">Guardar datos</button></form>}
       <section className="admin-cliente-metricas"><article><span>Total registrado</span><strong>{pesos(totalHistorico)}</strong></article><article><span>Dinero cobrado</span><strong className="cobrado">{pesos(totalCobrado)}</strong></article><article><span>Pendiente de cobro</span><strong className="pendiente">{pesos(totalPendiente)}</strong></article></section>
       {error && <p className="admin-alerta" role="alert">{error}</p>}
       <button className="admin-boton-primario" onClick={() => { setMostrarForm(!mostrarForm); setError(""); }}>{mostrarForm ? "Cancelar" : "+ Nueva venta"}</button>

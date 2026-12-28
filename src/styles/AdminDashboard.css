@@ -5,3 +5,11 @@
 @media(max-width:380px){.admin-kpi-grid{grid-template-columns:1fr}.admin-management-arrow{display:none}}
 
 .admin-report-tools{margin:18px 0 22px;padding:22px;border:1px solid #514a36;border-radius:14px;background:linear-gradient(135deg,#333229,#2b2c27)}.admin-report-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}.admin-report-heading>div>span{color:#dfb947;font-size:10px;font-weight:800;letter-spacing:1.5px}.admin-report-heading h3{margin:5px 0;color:#f5f1e7;font-size:19px}.admin-report-heading p{margin:0;color:#a8a69c;font-size:12px}.admin-report-heading input{padding:9px 12px;border:1px solid #696044;border-radius:8px;background:#22231f;color:#f6f1e4}.admin-report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.admin-report-summary>div{padding:13px;border:1px solid #4a493f;border-radius:9px;background:#292a25}.admin-report-summary span{display:block;color:#a8a69c;font-size:11px}.admin-report-summary strong{display:block;margin-top:5px;color:#f1d078;font-size:18px}.admin-report-recommendations{margin:0;padding-left:19px;color:#d5d1c5;font-size:12px;line-height:1.6}.admin-report-actions{display:flex;gap:10px;margin-top:17px}.admin-report-actions button{padding:11px 15px;border:1px solid #d6ad3b;border-radius:8px;background:#d6ad3b;color:#211f18;font-weight:800;cursor:pointer}.admin-report-actions button+button{background:#303c2d;border-color:#70875c;color:#dce9cf}@media(max-width:600px){.admin-report-heading{align-items:flex-start;flex-direction:column}.admin-report-summary{grid-template-columns:1fr}.admin-report-actions{flex-direction:column}.admin-report-actions button{width:100%}}
+
+/* Cuatro accesos de gestión, manteniendo el sistema visual existente */
+.admin-management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-management-card{min-height:150px}
+.admin-management-card .admin-management-icon{background:#f4b400;color:#171817}
+.receipts-card{border-left:3px solid #c49a20}
+.inventory-card{border-left:3px solid #6f8069}
+@media(max-width:700px){.admin-management-grid{grid-template-columns:1fr}.admin-management-card{min-height:130px}}

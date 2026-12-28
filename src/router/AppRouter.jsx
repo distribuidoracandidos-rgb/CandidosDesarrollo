@@ -20,6 +20,8 @@ const AdminLogin = lazy(() => import("../pages/AdminLogin"));
 const AdminDashboard = lazy(() => import("../pages/AdminDashboard"));
 const AdminClientes = lazy(() => import("../pages/AdminClientes"));
 const AdminClienteDetalle = lazy(() => import("../pages/AdminClienteDetalle"));
+const AdminComprobantes = lazy(() => import("../pages/AdminComprobantes"));
+const AdminInventario = lazy(() => import("../pages/AdminInventario"));
 
 function CargandoPagina() {
   return <div className="pagina-cargando">Cargando...</div>;
@@ -53,6 +55,9 @@ function AppRouter() {
               </ProtectedRoute>
             }
           />
+
+          <Route path="/admin/comprobantes" element={<ProtectedRoute><AdminComprobantes /></ProtectedRoute>} />
+          <Route path="/admin/inventario" element={<ProtectedRoute><AdminInventario /></ProtectedRoute>} />
 
           <Route
             path="/pedidos-recibidos"

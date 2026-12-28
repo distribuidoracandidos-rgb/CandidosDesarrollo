@@ -132,6 +132,8 @@ export default function AdminDashboard() {
             <div className="admin-management-count"><strong>{cargando ? "—" : ventas.length}</strong><small>comprobantes</small></div>
             <span className="admin-management-arrow">↗</span>
           </Link>
+          <Link to="/admin/comprobantes" className="admin-management-card receipts-card"><div className="admin-management-icon">▧</div><div className="admin-management-copy"><span>SEGUIMIENTO</span><strong>Comprobantes</strong><small>Consultá todas las ventas emitidas y controlá cuáles fueron enviadas.</small></div><div className="admin-management-count"><strong>{cargando ? "—" : ventas.length}</strong><small>emitidos</small></div><span className="admin-management-arrow">↗</span></Link>
+          <Link to="/admin/inventario" className="admin-management-card inventory-card"><div className="admin-management-icon">▦</div><div className="admin-management-copy"><span>DEPÓSITO</span><strong>Inventario y stock</strong><small>Registrá compras, revisá existencias y detectá productos para reponer.</small></div><div className="admin-management-count"><strong>↗</strong><small>control</small></div><span className="admin-management-arrow">↗</span></Link>
         </div>
       </section>
 
