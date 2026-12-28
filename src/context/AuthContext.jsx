@@ -43,6 +43,12 @@ export function AuthProvider({ children }) {
       return { error: error.message };
     }
 
+    if (data.user?.app_metadata?.role !== "admin") {
+      await supabase.auth.signOut();
+      setUser(null);
+      return { error: "Esta cuenta no tiene permisos de administrador." };
+    }
+
     setUser(data.user);
     return { error: null };
   }

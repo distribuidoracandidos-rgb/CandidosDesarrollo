@@ -27,13 +27,3 @@ Antes de aplicar la migración, verificar que `clientes.id` sea UUID y revisar l
 ## Validación realizada
 - Se verificó la sintaxis JSX/JavaScript de la pantalla modificada mediante el compilador TypeScript.
 - No se pudo ejecutar el build de Vite en este entorno porque la instalación de dependencias no terminó.
-
-## Panel unificado y pedidos conectados
-
-- El botón Ingresar de la página principal abre el login; con sesión iniciada muestra Panel.
-- `/admin` concentra accesos e indicadores de ventas.
-- Pedidos recibidos permite seleccionar un pedido y usar sus productos/cantidades/precios para emitir el comprobante.
-- El comprobante se genera como imagen JPG para compartir desde dispositivos compatibles o descargarlo.
-- Para guardar la relación entre pedido y comprobante, ejecutar también `supabase/migrations/202612280002_vincular_pedidos_comprobantes.sql`.
-
-Nota: el checkout actual no almacena nombre ni teléfono del comprador en el pedido. Por eso, al emitir el comprobante desde el panel se solicita el nombre y, opcionalmente, teléfono. Los productos, cantidades y precios sí se completan desde el pedido.

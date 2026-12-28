@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaMagnifyingGlass, FaCartShopping, FaUser } from "react-icons/fa6";
-import { useAuth } from "../context/AuthContext";
+import { FaMagnifyingGlass, FaCartShopping } from "react-icons/fa6";
 import logo from "../assets/logo/logo.png";
 import { useCart } from "../context/CartContext";
 import "../styles/Header.css";
@@ -10,7 +9,6 @@ function Header() {
   const [busqueda, setBusqueda] = useState("");
   const navigate = useNavigate();
   const { cart } = useCart();
-  const { user } = useAuth();
 
   const cantidad = cart.reduce((acc, p) => acc + p.cantidad, 0);
 
@@ -51,10 +49,6 @@ function Header() {
               <FaMagnifyingGlass />
             </button>
           </form>
-
-          <Link to={user ? "/admin" : "/admin/login"} className="header-ingresar">
-            <FaUser /> <span>{user ? "Panel" : "Ingresar"}</span>
-          </Link>
 
           <Link to="/carrito" className="header-carrito">
             <FaCartShopping />

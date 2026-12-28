@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FaTruckFast, FaCircleXmark, FaWhatsapp, FaCircleUser } from "react-icons/fa6";
 import "../styles/TopBar.css";
 
@@ -26,13 +27,9 @@ function TopBar() {
       </div>
 
       <div className="topbar-accesos">
-        <button
-          type="button"
-          className="topbar-login"
-          onClick={() => alert("El acceso de clientes registrados está próximamente disponible.")}
-        >
+        <Link to="/admin/login" className="topbar-login">
           <FaCircleUser /> Ingresar
-        </button>
+        </Link>
       </div>
     </div>
   );

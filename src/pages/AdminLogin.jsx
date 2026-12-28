@@ -13,9 +13,9 @@ function AdminLogin() {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  const destino = location.state?.from || "/admin";
+  const destino = location.state?.from || "/admin/clientes";
 
-  if (user) {
+  if (user?.app_metadata?.role === "admin") {
     navigate(destino, { replace: true });
     return null;
   }
@@ -30,7 +30,9 @@ function AdminLogin() {
     setEnviando(false);
 
     if (error) {
-      setError("Email o contraseña incorrectos.");
+      setError(error === "Invalid login credentials"
+        ? "Email o contraseña incorrectos."
+        : error);
       return;
     }
 
