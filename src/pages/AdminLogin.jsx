@@ -1,17 +1,11 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../styles/AdminLogin.css";
 
 function AdminLogin() {
-  const { login, user, logout } = useAuth();
+  const { login, user } = useAuth();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const requiereIngreso = searchParams.get("reauth") === "1";
-
-  useEffect(() => {
-    if (requiereIngreso && user) logout();
-  }, [requiereIngreso, user, logout]);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,9 +14,8 @@ function AdminLogin() {
 
   const destino = "/admin";
 
-  if (user?.app_metadata?.role === "admin" && !requiereIngreso) {
-    navigate(destino, { replace: true });
-    return null;
+  if (user?.app_metadata?.role === "admin") {
+    return <Navigate to={destino} replace />;
   }
 
   async function handleSubmit(e) {

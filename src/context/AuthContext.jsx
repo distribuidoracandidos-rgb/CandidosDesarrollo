@@ -13,14 +13,12 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
-      setCargando(false);
-    });
-
+    // Supabase emite INITIAL_SESSION al suscribirse. Usamos ese único flujo
+    // para evitar la carrera entre getSession() y el listener de autenticación.
     const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
         setUser(session?.user ?? null);
+        if (event === "INITIAL_SESSION") setCargando(false);
       }
     );
 

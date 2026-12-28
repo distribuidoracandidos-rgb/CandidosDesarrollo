@@ -72,9 +72,11 @@ function AdminClientes() {
   );
 
   return (
-    <div className="admin-page">
-      <AdminHeader titulo="Mis clientes" />
-
+    <div className="admin-page admin-clientes-page">
+      <AdminHeader titulo="Clientes y ventas" />
+      <main className="admin-clientes-content">
+      <div className="admin-clientes-title"><div><Link to="/admin" className="admin-clientes-back">← Panel general</Link><h2>Clientes y ventas</h2><p>Administrá tu cartera de clientes y consultá el movimiento de cada cuenta.</p></div><span>{clientes.length} clientes</span></div>
+      <div className="admin-clientes-toolbar">
       <div className="admin-clientes-acciones">
         <input
           type="text"
@@ -84,13 +86,13 @@ function AdminClientes() {
           className="admin-buscador"
         />
       </div>
-
       <button
         className="admin-boton-primario"
         onClick={() => setMostrarForm(!mostrarForm)}
       >
         {mostrarForm ? "Cancelar" : "+ Nuevo cliente"}
       </button>
+      </div>
 
       {mostrarForm && (
         <form className="admin-form-nuevo-cliente" onSubmit={handleAgregar}>
@@ -156,6 +158,7 @@ function AdminClientes() {
           ))}
         </div>
       )}
+      </main>
     </div>
   );
 }

@@ -2,3 +2,42 @@
 /* Tema mate unificado del panel Candido's */
 .admin-orders-page{min-height:100vh;background:#242521;color:#f4f1e8}.admin-orders-content{max-width:1240px;padding:28px 26px 55px}.admin-orders-heading h2{color:#f4f1e8}.admin-orders-heading p{color:#aaa99f}.admin-orders-heading>span{background:#30312b;border-color:#4a4940;color:#e5d5a0}.admin-orders-back{color:#e1bc52}.admin-orders-list,.admin-order-detail{background:#30312b;border-color:#494940;color:#f2efe5}.admin-order-row{background:#30312b;border-color:#45453d;color:#f0ede4}.admin-order-row:hover,.admin-order-row.active{background:#3c392c}.admin-order-date,.admin-order-meta{color:#a5a398}.admin-order-arrow{color:#e1bc52}.admin-order-detail-title{border-color:#4b4a41}.admin-order-detail-title small{color:#dfbd5b}.admin-order-detail-title h3{color:#f4f1e8}.admin-order-detail-title p{color:#a5a398}.admin-order-detail-title>strong,.admin-order-total strong{color:#f0d17a}.admin-order-item{border-color:#46463e}.admin-order-item strong{color:#f0ede4}.admin-order-item small{color:#a5a398}.admin-order-total{border-color:#4b4a41;color:#c3c0b5}.admin-order-form{border-color:#4b4a41}.admin-order-form h4{color:#f3efe5}.admin-order-form>p{color:#aaa99f}.admin-order-form label{color:#d6d2c6}.admin-order-form input,.admin-order-form select,.admin-order-form textarea{background:#252620;border-color:#55554a;color:#f2efe5}.admin-order-form input::placeholder,.admin-order-form textarea::placeholder{color:#88877d}.admin-order-submit{background:#e0b83f;color:#25241e}.admin-order-submit:hover{background:#f0ca5e}.admin-order-placeholder,.admin-orders-empty{background:#30312b;color:#a5a398}.admin-order-placeholder strong{color:#f1eee5}.admin-orders-notice{background:#45402b;color:#f0d98e;border:1px solid #776638}.admin-orders-empty{border-color:#494940}.admin-alerta{background:#472e2a;color:#f0c3b9;border-color:#8b5145}
 @media(max-width:760px){.admin-orders-content{padding:20px 14px 42px}}
+
+
+/* Panel operativo a pantalla completa: mismo lenguaje visual del dashboard */
+.admin-orders-page{min-height:100vh;width:100%;background:#242521;color:#f4f1e8}
+.admin-orders-content{width:100%;max-width:none;min-height:calc(100vh - 62px);margin:0;padding:30px clamp(18px,3vw,48px) 56px;box-sizing:border-box}
+.admin-orders-heading{max-width:none;align-items:flex-end;margin:0 0 24px}
+.admin-orders-heading h2{color:#f7f4eb;font-size:clamp(26px,2.4vw,34px);letter-spacing:-.8px}
+.admin-orders-heading p{color:#aaa99f}
+.admin-orders-heading>span{background:#30312b;border:1px solid #4a4940;color:#e5d5a0}
+.admin-orders-back{color:#e1bc52}
+.admin-orders-layout{width:100%;grid-template-columns:minmax(300px,.78fr) minmax(0,1.65fr);gap:18px;align-items:stretch}
+.admin-orders-list,.admin-order-detail{background:#30312b;border:1px solid #494940;border-radius:15px;color:#f2efe5;min-width:0}
+.admin-orders-list{max-height:calc(100vh - 210px);overflow:auto}
+.admin-order-row{background:#30312b;border-color:#45453d;color:#f0ede4;padding:18px 20px;grid-template-columns:minmax(0,1fr) auto 20px}
+.admin-order-row:hover,.admin-order-row.active{background:#3c392c}
+.admin-order-date,.admin-order-meta{color:#a5a398}
+.admin-order-arrow{color:#e1bc52}
+.admin-order-detail{padding:clamp(20px,2.2vw,32px);min-height:440px}
+.admin-order-detail-title{border-color:#4b4a41}
+.admin-order-detail-title small{color:#dfbd5b}
+.admin-order-detail-title h3{color:#f4f1e8}
+.admin-order-detail-title p,.admin-order-item small{color:#a5a398}
+.admin-order-detail-title>strong,.admin-order-total strong{color:#f0d17a}
+.admin-order-item{border-color:#46463e}
+.admin-order-item strong{color:#f0ede4}
+.admin-order-total{border-color:#4b4a41;color:#c3c0b5}
+.admin-order-form{border-color:#4b4a41}
+.admin-order-form h4{color:#f3efe5}
+.admin-order-form>p{color:#aaa99f}
+.admin-order-form label{color:#d6d2c6}
+.admin-order-form input,.admin-order-form select,.admin-order-form textarea{background:#252620;border-color:#55554a;color:#f2efe5}
+.admin-order-form input::placeholder,.admin-order-form textarea::placeholder{color:#88877d}
+.admin-order-submit{background:#e0b83f;color:#25241e;min-height:48px}
+.admin-order-submit:hover{background:#f0ca5e}
+.admin-order-placeholder,.admin-orders-empty{background:#30312b;color:#a5a398}
+.admin-order-placeholder strong{color:#f1eee5}
+.admin-orders-notice{background:#45402b;color:#f0d98e;border:1px solid #776638}
+@media(max-width:900px){.admin-orders-layout{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)}}
+@media(max-width:760px){.admin-orders-content{padding:22px 14px 40px}.admin-orders-layout{grid-template-columns:1fr}.admin-orders-list{max-height:42vh}.admin-order-detail{min-height:0;padding:18px}.admin-orders-heading{align-items:flex-start;flex-direction:column;gap:10px}}

@@ -512,3 +512,28 @@
 .admin-ticket footer small{font-size:10px;color:#777}
 @media(max-width:540px){.admin-pago-grid{grid-template-columns:1fr}.admin-ticket{padding:20px 14px}.admin-ticket table{font-size:10px}.admin-ticket td,.admin-ticket th{padding:7px 4px}}
 @media print{body *{visibility:hidden!important}.admin-ticket-overlay,.admin-ticket-overlay *{visibility:visible!important}.admin-ticket-overlay{position:absolute;inset:0;padding:0;background:#fff;overflow:visible}.admin-ticket-acciones{display:none!important}.admin-ticket{width:100%;max-width:none;margin:0;padding:12mm;box-shadow:none}.admin-ticket table{break-inside:auto}.admin-ticket tr{break-inside:avoid}}
+
+
+/* Administración de clientes: pantalla completa y tema mate compartido */
+.admin-clientes-page{min-height:100vh;width:100%;max-width:none;margin:0;padding-bottom:0;background:#242521;color:#f4f1e8}
+.admin-clientes-content{width:100%;max-width:none;margin:0;padding:30px clamp(18px,3vw,48px) 56px;box-sizing:border-box}
+.admin-clientes-title{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 24px}
+.admin-clientes-title h2{margin:8px 0 6px;color:#f7f4eb;font-size:clamp(26px,2.4vw,34px);letter-spacing:-.8px}
+.admin-clientes-title p{margin:0;color:#aaa99f;font-size:13px}
+.admin-clientes-title>span{padding:8px 13px;border:1px solid #4a4940;border-radius:24px;background:#30312b;color:#e5d5a0;font-size:12px}
+.admin-clientes-back{color:#e1bc52;text-decoration:none;font-size:12px;font-weight:800}
+.admin-clientes-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.admin-clientes-page .admin-clientes-acciones{padding:0;margin:0;flex:1}
+.admin-clientes-page .admin-buscador{max-width:440px;width:100%;padding:12px 14px;border:1px solid #55554a;border-radius:9px;background:#30312b;color:#f4f1e8}
+.admin-clientes-page .admin-buscador::placeholder{color:#99978d}
+.admin-clientes-page .admin-boton-primario{margin:0;padding:12px 18px;border:0;border-radius:9px;background:#e0b83f;color:#25241e;font-weight:800}
+.admin-clientes-page .admin-clientes-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;padding:0;margin:0}
+.admin-clientes-page .admin-cliente-card{min-width:0;padding:20px;border:1px solid #494940;border-radius:14px;background:#30312b;color:#f4f1e8;text-decoration:none;transition:transform .18s,border-color .18s,background .18s}
+.admin-clientes-page .admin-cliente-card:hover{transform:translateY(-2px);border-color:#b58e2b;background:#37382f}
+.admin-clientes-page .admin-cliente-card p{color:#aaa99f}
+.admin-clientes-page .admin-cliente-total{color:#f0d17a}
+.admin-clientes-page .admin-form-nuevo-cliente{margin:0 0 20px;padding:20px;border:1px solid #494940;border-radius:14px;background:#30312b}
+.admin-clientes-page .admin-form-nuevo-cliente input,.admin-clientes-page .admin-form-nuevo-cliente textarea{background:#252620;border:1px solid #55554a;color:#f2efe5}
+.admin-clientes-page .admin-form-nuevo-cliente button{background:#e0b83f;color:#25241e;border:0;border-radius:8px;font-weight:800;padding:12px}
+.admin-clientes-page .admin-vacio{color:#aaa99f;padding:26px 0}
+@media(max-width:650px){.admin-clientes-content{padding:22px 14px 40px}.admin-clientes-title{align-items:flex-start;flex-direction:column;gap:10px}.admin-clientes-toolbar{align-items:stretch;flex-direction:column}.admin-clientes-page .admin-buscador{max-width:none}.admin-clientes-page .admin-boton-primario{width:100%}}
