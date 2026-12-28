@@ -537,3 +537,44 @@
 .admin-clientes-page .admin-form-nuevo-cliente button{background:#e0b83f;color:#25241e;border:0;border-radius:8px;font-weight:800;padding:12px}
 .admin-clientes-page .admin-vacio{color:#aaa99f;padding:26px 0}
 @media(max-width:650px){.admin-clientes-content{padding:22px 14px 40px}.admin-clientes-title{align-items:flex-start;flex-direction:column;gap:10px}.admin-clientes-toolbar{align-items:stretch;flex-direction:column}.admin-clientes-page .admin-buscador{max-width:none}.admin-clientes-page .admin-boton-primario{width:100%}}
+
+/* Ficha de cliente integrada al panel mate general */
+.admin-page.admin-cliente-detalle-page{width:100%;max-width:none;min-height:100vh;margin:0;padding:0 0 54px;background:#242521;color:#f4f1e8}
+.admin-cliente-detalle-page>.admin-header{width:100%;padding-left:clamp(18px,3vw,48px);padding-right:clamp(18px,3vw,48px);background:#1d1e1a;border-bottom:1px solid #424238}
+.admin-cliente-detalle-content{width:100%;max-width:none;margin:0;padding:30px clamp(18px,3vw,48px) 54px;box-sizing:border-box}
+.admin-cliente-detalle-page .admin-cliente-info,.admin-cliente-detalle-page .admin-cliente-total-box{margin:0 0 16px;padding:20px;border:1px solid #494940;border-radius:14px;background:#30312b;color:#e8e4d9}
+.admin-cliente-detalle-page .admin-cliente-info p{color:#c4c0b5}
+.admin-cliente-detalle-page .admin-cliente-notas{color:#aaa99f}
+.admin-cliente-detalle-page .admin-cliente-total-box{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.admin-cliente-detalle-page .admin-cliente-total-box span{color:#aaa99f}
+.admin-cliente-detalle-page .admin-cliente-total-box strong{color:#f0d17a;font-size:clamp(22px,2vw,30px)}
+.admin-cliente-detalle-page .admin-boton-primario{width:auto;margin:0 0 20px;padding:13px 20px;background:#e0b83f;color:#25241e}
+.admin-cliente-detalle-page .admin-form-venta{margin:0 0 22px;padding:clamp(16px,2vw,26px);border:1px solid #494940;background:#30312b;color:#f4f1e8}
+.admin-cliente-detalle-page .admin-form-venta input,.admin-cliente-detalle-page .admin-form-venta textarea,.admin-cliente-detalle-page .admin-form-venta select{background:#252620;border:1px solid #55554a;color:#f2efe5}
+.admin-cliente-detalle-page .admin-form-venta input::placeholder,.admin-cliente-detalle-page .admin-form-venta textarea::placeholder{color:#918f84}
+.admin-cliente-detalle-page .admin-venta-seccion-titulo,.admin-cliente-detalle-page .admin-lista-titulo{color:#f3efe5}
+.admin-cliente-detalle-page .admin-venta-seccion-titulo span,.admin-cliente-detalle-page .admin-vacio{color:#aaa99f}
+.admin-cliente-detalle-page .admin-carrito-venta,.admin-cliente-detalle-page .admin-resumen-venta,.admin-cliente-detalle-page .admin-saldo-preview,.admin-cliente-detalle-page .admin-ventas-lista{border-color:#494940;color:#e9e5da}
+.admin-cliente-detalle-page .admin-carrito-item,.admin-cliente-detalle-page .admin-venta-item{border-color:#494940;color:#eee9dd}
+.admin-cliente-detalle-page .admin-comprobante-row{display:flex;align-items:center;gap:10px;margin:8px 0}
+.admin-cliente-detalle-page .admin-comprobante-lista{flex:1;min-width:0;background:#30312b;border:1px solid #494940;color:#f2efe5}
+.admin-cliente-detalle-page .admin-comprobante-lista strong{color:#f2efe5}
+.admin-cliente-detalle-page .admin-comprobante-lista small{color:#aaa99f}
+.admin-cliente-detalle-page .admin-comprobante-lista>strong{color:#f0d17a}
+.admin-eliminar,.admin-order-delete{flex:0 0 auto;border:1px solid #80544b;border-radius:8px;background:#3d2d29;color:#f0b7a9;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.admin-eliminar:hover,.admin-order-delete:hover{background:#59372f}
+.estado-cobro{font-style:normal;font-weight:800}
+.estado-cobro.pendiente{color:#e7bd63}.estado-cobro.parcial{color:#8bc2a0}.estado-cobro.cobrado{color:#8bd19d}
+.admin-cliente-detalle-page .admin-ventas-antiguas{margin-top:18px;padding:18px;border:1px solid #494940;border-radius:12px;background:#30312b;color:#f2efe5}
+.admin-cliente-detalle-page .admin-venta-fecha{color:#aaa99f}
+.admin-cliente-detalle-page .admin-ticket-overlay{z-index:100}
+@media(max-width:700px){.admin-cliente-detalle-content{padding:20px 14px 38px}.admin-cliente-detalle-page .admin-cliente-total-box{align-items:flex-start;flex-direction:column}.admin-cliente-detalle-page .admin-comprobante-row{align-items:stretch;flex-direction:column}.admin-cliente-detalle-page .admin-eliminar{align-self:flex-end}.admin-cliente-detalle-page .admin-boton-primario{width:100%}}
+.admin-comprobante-actions{display:flex;flex:0 0 auto;gap:7px}
+.admin-cobrar{border:1px solid #52775c;border-radius:8px;background:#2c4032;color:#a6d7af;padding:9px 11px;font-size:12px;font-weight:800;cursor:pointer}
+.admin-cobrar:hover{background:#36523d}
+@media(max-width:700px){.admin-comprobante-actions{justify-content:flex-end;flex-wrap:wrap}}
+
+.admin-cliente-metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.admin-cliente-metricas article{padding:18px;border:1px solid #494940;border-radius:13px;background:#30312b;display:flex;flex-direction:column;gap:8px;min-width:0}
+.admin-cliente-metricas span{font-size:11px;color:#aaa99f}.admin-cliente-metricas strong{font-size:clamp(18px,2vw,25px);color:#f0d17a;white-space:nowrap}.admin-cliente-metricas strong.cobrado{color:#9bd2a5}.admin-cliente-metricas strong.pendiente{color:#e7bd63}
+@media(max-width:700px){.admin-cliente-metricas{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-cliente-metricas article:first-child{grid-column:1/-1}}

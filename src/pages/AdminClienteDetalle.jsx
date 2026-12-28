@@ -38,7 +38,7 @@ function AdminClienteDetalle() {
   const [manual, setManual] = useState({ producto: "", formato: "Unidad", cantidad: 1, precio: "" });
   const [descuento, setDescuento] = useState("0");
   const [formaPago, setFormaPago] = useState("Efectivo");
-  const [abonado, setAbonado] = useState("");
+  const [abonado, setAbonado] = useState("0");
   const [notas, setNotas] = useState("");
   const [comprobante, setComprobante] = useState(null);
 
@@ -67,11 +67,13 @@ function AdminClienteDetalle() {
 
   const resultados = useMemo(() => busqueda.trim() ? productos.filter((p) => (p.Producto || "").toLowerCase().includes(busqueda.toLowerCase())).slice(0, 7) : [], [busqueda, productos]);
   const subtotal = carrito.reduce((s, item) => s + item.cantidad * item.precio_unitario, 0);
-  const descuentoNum = Math.max(0, Number(descuento) || 0);
+  const descuentoNum = formaPago === "Efectivo" ? Math.round(subtotal * 0.10 * 100) / 100 : 0;
   const total = Math.max(0, subtotal - descuentoNum);
-  const abonadoNum = abonado === "" ? total : Math.max(0, Number(abonado) || 0);
+  const abonadoNum = abonado === "" ? 0 : Math.max(0, Number(abonado) || 0);
   const saldo = Math.max(0, total - abonadoNum);
   const totalHistorico = ventas.reduce((s, v) => s + Number(v.total), 0) + ventasAntiguas.reduce((s, v) => s + Number(v.monto), 0);
+  const totalCobrado = ventas.reduce((s, v) => s + Number(v.abonado || 0), 0);
+  const totalPendiente = ventas.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0) + ventasAntiguas.reduce((s, v) => s + Number(v.monto || 0), 0);
 
   function agregarAlCarrito(item) {
     if (!item.nombre.trim() || !(item.cantidad > 0) || !(item.precio_unitario >= 0)) return;
@@ -81,7 +83,7 @@ function AdminClienteDetalle() {
   }
 
   function resetFormulario() {
-    setCarrito([]); setDescuento("0"); setFormaPago("Efectivo"); setAbonado(""); setNotas("");
+    setCarrito([]); setDescuento("0"); setFormaPago("Efectivo"); setAbonado("0"); setNotas("");
     setProductoSeleccionado(null); setFormato(null); setBusqueda(""); setCantidad(1);
     setManual({ producto: "", formato: "Unidad", cantidad: 1, precio: "" });
   }
@@ -89,7 +91,6 @@ function AdminClienteDetalle() {
   async function guardarVenta(e) {
     e.preventDefault();
     if (!carrito.length) { setError("Agregá al menos un producto para registrar la venta."); return; }
-    if (descuentoNum > subtotal) { setError("El descuento no puede superar el subtotal."); return; }
     if (abonadoNum > total) { setError("El monto abonado no puede superar el total."); return; }
     setGuardando(true); setError("");
     const { data, error: rpcError } = await supabase.rpc("registrar_comprobante_venta", {
@@ -131,6 +132,18 @@ function AdminClienteDetalle() {
     setComprobante({ ...data, cliente: cliente.nombre, telefono: cliente.telefono, productos: (data.comprobantes_ventas_items || []).map((item) => ({ nombre: item.producto, formato: item.formato, cantidad: Number(item.cantidad), precio_unitario: Number(item.precio_unitario) })) });
   }
 
+  async function registrarCobro(venta) {
+    const acumulado = window.prompt(`¿Cuánto dinero recibiste en total por el comprobante ${venta.numero}?`, String(Number(venta.abonado || 0)));
+    if (acumulado === null) return;
+    const nuevoAbonado = Number(acumulado);
+    if (!Number.isFinite(nuevoAbonado) || nuevoAbonado < 0 || nuevoAbonado > Number(venta.total)) {
+      setError("Ingresá un monto válido, entre $0 y el total del comprobante."); return;
+    }
+    const { error: updateError } = await supabase.from("comprobantes_ventas").update({ abonado: nuevoAbonado, saldo: Math.max(0, Number(venta.total) - nuevoAbonado) }).eq("id", venta.id);
+    if (updateError) { setError(`No se pudo actualizar el cobro: ${updateError.message}`); return; }
+    await cargar();
+  }
+
   function imprimir() { window.print(); }
   function compartirWhatsApp() {
     if (!comprobante) return;
@@ -138,16 +151,17 @@ function AdminClienteDetalle() {
     window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
   }
 
-  if (cargando) return <div className="admin-page"><AdminHeader titulo="Cliente" mostrarVolver /><p className="admin-vacio">Cargando...</p></div>;
-  if (!cliente) return <div className="admin-page"><AdminHeader titulo="Cliente no encontrado" mostrarVolver /><p className="admin-alerta">{error}</p></div>;
+  if (cargando) return <div className="admin-page admin-cliente-detalle-page"><AdminHeader titulo="Cliente" mostrarVolver /><main className="admin-cliente-detalle-content"><p className="admin-vacio">Cargando...</p></main></div>;
+  if (!cliente) return <div className="admin-page admin-cliente-detalle-page"><AdminHeader titulo="Cliente no encontrado" mostrarVolver /><main className="admin-cliente-detalle-content"><p className="admin-alerta">{error}</p></main></div>;
 
   return (
-    <div className="admin-page">
+    <div className="admin-page admin-cliente-detalle-page">
       <AdminHeader titulo={cliente.nombre} mostrarVolver />
+      <main className="admin-cliente-detalle-content">
       <div className="admin-cliente-info">
         {cliente.direccion && <p>📍 {cliente.direccion}</p>}{cliente.telefono && <p>📞 {cliente.telefono}</p>}{cliente.notas && <p className="admin-cliente-notas">📝 {cliente.notas}</p>}
       </div>
-      <div className="admin-cliente-total-box"><span>Total histórico vendido</span><strong>{pesos(totalHistorico)}</strong></div>
+      <section className="admin-cliente-metricas"><article><span>Total registrado</span><strong>{pesos(totalHistorico)}</strong></article><article><span>Dinero cobrado</span><strong className="cobrado">{pesos(totalCobrado)}</strong></article><article><span>Pendiente de cobro</span><strong className="pendiente">{pesos(totalPendiente)}</strong></article></section>
       {error && <p className="admin-alerta" role="alert">{error}</p>}
       <button className="admin-boton-primario" onClick={() => { setMostrarForm(!mostrarForm); setError(""); }}>{mostrarForm ? "Cancelar" : "+ Nueva venta"}</button>
 
@@ -166,8 +180,8 @@ function AdminClienteDetalle() {
         <div className="admin-carrito-venta"><div className="admin-venta-seccion-titulo"><strong>Detalle de la venta</strong><span>{carrito.length} producto(s)</span></div>
           {!carrito.length ? <p className="admin-vacio">Todavía no agregaste productos.</p> : carrito.map((item, index) => <div className="admin-carrito-item" key={`${item.nombre}-${index}`}><div><strong>{item.nombre}</strong><small>{item.formato} · {item.cantidad} × {pesos(item.precio_unitario)}</small></div><strong>{pesos(item.cantidad * item.precio_unitario)}</strong><button type="button" onClick={() => setCarrito((actual) => actual.filter((_, i) => i !== index))} aria-label="Quitar producto">×</button></div>)}
         </div>
-        <div className="admin-resumen-venta"><div><span>Subtotal</span><strong>{pesos(subtotal)}</strong></div><label>Descuento<input type="number" min="0" max={subtotal} step="0.01" value={descuento} onChange={(e) => setDescuento(e.target.value)} /></label><div className="admin-total-venta"><span>Total</span><strong>{pesos(total)}</strong></div></div>
-        <div className="admin-pago-grid"><label>Forma de pago<select value={formaPago} onChange={(e) => setFormaPago(e.target.value)}><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option><option>Cuenta corriente</option><option>Mixto</option></select></label><label>Monto abonado<input type="number" min="0" max={total} step="0.01" value={abonado} placeholder={pesos(total)} onChange={(e) => setAbonado(e.target.value)} /></label></div>
+        <div className="admin-resumen-venta"><div><span>Subtotal</span><strong>{pesos(subtotal)}</strong></div><div><span>Descuento automático {formaPago === "Efectivo" ? "10% por efectivo" : "0%"}</span><strong>{pesos(descuentoNum)}</strong></div><div className="admin-total-venta"><span>Total</span><strong>{pesos(total)}</strong></div></div>
+        <div className="admin-pago-grid"><label>Forma de pago<select value={formaPago} onChange={(e) => setFormaPago(e.target.value)}><option>Efectivo</option><option>Transferencia</option><option>Mercado Pago</option><option>Tarjeta</option><option>Cuenta corriente</option><option>Mixto</option></select></label><label>Monto cobrado hasta ahora<input type="number" min="0" max={total} step="0.01" value={abonado} onChange={(e) => setAbonado(e.target.value)} /></label></div>
         <div className="admin-saldo-preview"><span>Saldo pendiente</span><strong>{pesos(saldo)}</strong></div>
         <textarea placeholder="Observaciones de la venta (opcional)" value={notas} onChange={(e) => setNotas(e.target.value)} />
         <button type="submit" disabled={guardando || !carrito.length}>{guardando ? "Registrando venta..." : "Confirmar venta y generar comprobante"}</button>
@@ -176,10 +190,11 @@ function AdminClienteDetalle() {
       <div className="admin-ventas-lista">
         <h3 className="admin-lista-titulo">Comprobantes de venta</h3>
         {ventas.length === 0 && ventasAntiguas.length === 0 && <p className="admin-vacio">Todavía no hay ventas registradas.</p>}
-        {ventas.map((v) => <button type="button" key={v.id} className="admin-comprobante-lista" onClick={() => abrirComprobante(v)}><span><strong>Comprobante {v.numero}</strong><small>{fechaLarga(v.creado_en)} · {(v.comprobantes_ventas_items || []).length} producto(s)</small></span><strong>{pesos(v.total)}</strong></button>)}
-        {ventasAntiguas.length > 0 && <div className="admin-ventas-antiguas"><strong>Registros anteriores (sin comprobante)</strong>{ventasAntiguas.map((v) => <div className="admin-venta-item" key={`old-${v.id}`}><div><strong>{v.producto}</strong> × {v.cantidad}<p className="admin-venta-fecha">{v.fecha ? fechaLarga(v.fecha) : "Fecha no disponible"}</p></div><strong>{pesos(v.monto)}</strong></div>)}</div>}
+        {ventas.map((v) => <div className="admin-comprobante-row" key={v.id}><button type="button" className="admin-comprobante-lista" onClick={() => abrirComprobante(v)}><span><strong>Comprobante {v.numero}</strong><small>{fechaLarga(v.creado_en)} · {(v.comprobantes_ventas_items || []).length} producto(s) · <em className={`estado-cobro ${Number(v.abonado||0) >= Number(v.total||0) ? "cobrado" : Number(v.abonado||0)>0 ? "parcial" : "pendiente"}`}>{Number(v.abonado||0) >= Number(v.total||0) ? "Cobrado" : Number(v.abonado||0)>0 ? "Parcialmente cobrado" : "Pendiente de cobro"}</em></small></span><strong>{pesos(v.total)}</strong></button><div className="admin-comprobante-actions"><button type="button" className="admin-cobrar" onClick={()=>registrarCobro(v)}>Registrar cobro</button><button type="button" className="admin-eliminar" onClick={async()=>{if(!window.confirm(`¿Eliminar el comprobante ${v.numero}? Esta acción no se puede deshacer.`))return;const {error:delError}=await supabase.from("comprobantes_ventas").delete().eq("id",v.id);if(delError){setError(`No se pudo eliminar: ${delError.message}`);return;}await cargar();}}>Eliminar</button></div></div>)}
+        {ventasAntiguas.length > 0 && <div className="admin-ventas-antiguas"><strong>Registros anteriores (sin comprobante)</strong>{ventasAntiguas.map((v) => <div className="admin-venta-item" key={`old-${v.id}`}><div><strong>{v.producto}</strong> × {v.cantidad}<p className="admin-venta-fecha">{v.fecha ? fechaLarga(v.fecha) : "Fecha no disponible"} · Pendiente de cobro</p></div><strong>{pesos(v.monto)}</strong><button type="button" className="admin-eliminar" onClick={async()=>{if(!window.confirm("¿Eliminar este registro anterior?"))return;const {error:delError}=await supabase.from("ventas_clientes").delete().eq("id",v.id);if(delError){setError(delError.message);return;}await cargar();}}>Eliminar</button></div>)}</div>}
       </div>
 
+      </main>
       {comprobante && <div className="admin-ticket-overlay" role="dialog" aria-modal="true" aria-label="Comprobante de venta"><div className="admin-ticket-acciones"><button type="button" onClick={imprimir}>Imprimir / Guardar PDF</button><button type="button" onClick={compartirWhatsApp}>Compartir por WhatsApp</button><button type="button" onClick={() => { setComprobante(null); }}>Cerrar</button></div><article className="admin-ticket" id="ticket-venta"><header><img src="/logo-candidos.png" alt="Candido's" onError={(e) => { e.currentTarget.style.display = "none"; }} /><h1>Candido's</h1><p>DISTRIBUIDORA MAYORISTA</p><b>Acompañamos el crecimiento de tu negocio.</b></header><hr /><div className="admin-ticket-datos"><span>Comprobante <strong>N° {comprobante.numero}</strong></span><span>Fecha: {fechaLarga(comprobante.creado_en)}</span><span>Cliente: {comprobante.cliente}</span>{comprobante.telefono && <span>Teléfono: {comprobante.telefono}</span>}</div><table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>{comprobante.productos.map((item, i) => <tr key={`${item.nombre}-${i}`}><td>{item.nombre}<small>{item.formato}</small></td><td>{item.cantidad}</td><td>{pesos(item.precio_unitario)}</td><td>{pesos(item.cantidad * item.precio_unitario)}</td></tr>)}</tbody></table><div className="admin-ticket-totales"><p><span>Subtotal</span><strong>{pesos(comprobante.subtotal)}</strong></p><p><span>Descuento</span><strong>{pesos(comprobante.descuento)}</strong></p><p className="final"><span>TOTAL</span><strong>{pesos(comprobante.total)}</strong></p><p><span>Forma de pago</span><strong>{comprobante.forma_pago}</strong></p><p><span>Abonado</span><strong>{pesos(comprobante.abonado)}</strong></p><p><span>Saldo pendiente</span><strong>{pesos(comprobante.saldo)}</strong></p></div>{comprobante.notas && <p className="admin-ticket-notas">Observaciones: {comprobante.notas}</p>}<footer><strong>¡Gracias por confiar en Candido's!</strong><p>Paraná, Entre Ríos</p><small>Comprobante interno. No válido como factura.</small></footer></article></div>}
     </div>
   );

@@ -91,3 +91,35 @@ html:has(.admin-orders-page), body:has(.admin-orders-page), #root:has(.admin-ord
   .admin-orders-list { min-height: 0; max-height: 42vh; }
   .admin-order-detail { min-height: 0; }
 }
+
+.admin-order-row-wrap{position:relative;display:flex;align-items:stretch;gap:8px;padding:8px;border-bottom:1px solid #45453d;background:#30312b}
+.admin-order-row-wrap .admin-order-row{flex:1;min-width:0;border:0;border-radius:9px}
+.admin-order-row-wrap .admin-order-delete{align-self:center;margin-right:5px}
+@media(max-width:760px){.admin-order-row-wrap{gap:6px;padding:7px}.admin-order-row-wrap .admin-order-delete{padding:8px;font-size:11px}}
+
+/* Estado de envío de comprobantes en pedidos recibidos */
+.admin-order-row-wrap.receipt-pending{border-left:4px solid #c58a38;background:#383127}
+.admin-order-row-wrap.receipt-sent{border-left:4px solid #5b9b70;background:#2d352e}
+.admin-order-row-wrap.receipt-pending .admin-order-row{background:#383127}
+.admin-order-row-wrap.receipt-sent .admin-order-row{background:#2d352e}
+.admin-order-row-wrap.receipt-pending .admin-order-row:hover,.admin-order-row-wrap.receipt-pending .admin-order-row.active{background:#463a2b}
+.admin-order-row-wrap.receipt-sent .admin-order-row:hover,.admin-order-row-wrap.receipt-sent .admin-order-row.active{background:#354536}
+.admin-order-receipt-status{grid-column:1/3;display:inline-flex;width:max-content;max-width:100%;padding:4px 8px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:.1px}
+.admin-order-receipt-status.pending{background:#60472a;color:#f4cd8d}
+.admin-order-receipt-status.sent{background:#294a34;color:#a8dfb5}
+.admin-order-receipt-box{margin:16px 0 20px;padding:16px;border:1px solid #5a5748;border-radius:11px;background:#292a24}
+.admin-order-receipt-box>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.admin-order-receipt-box>div:first-child strong{color:#f4e6b8;font-size:14px}
+.admin-order-receipt-box>div:first-child span{font-size:11px;font-weight:800;padding:5px 8px;border-radius:5px}
+.admin-order-receipt-box .pending{background:#60472a;color:#f4cd8d}
+.admin-order-receipt-box .sent{background:#294a34;color:#a8dfb5}
+.admin-order-receipt-box p{margin:9px 0 13px;color:#aaa99f;font-size:12px;line-height:1.5}
+.admin-order-share-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-order-share-actions button{border:1px solid #77705a;border-radius:7px;padding:10px 13px;background:#3b392e;color:#f4e9c5;font-size:12px;font-weight:800;cursor:pointer}
+.admin-order-share-actions button:hover{background:#514a35}
+.admin-order-share-actions button.mark-sent{background:#e0b83f;border-color:#e0b83f;color:#25241e}
+@media(max-width:520px){.admin-order-share-actions{display:grid;grid-template-columns:1fr}.admin-order-share-actions button{width:100%;min-height:42px}.admin-order-receipt-box{padding:13px}}
+.admin-order-row-wrap.receipt-no-receipt{border-left:4px solid #77766d;background:#30312b}
+.admin-order-row-wrap.receipt-no-receipt .admin-order-row{background:#30312b}
+.admin-order-row-wrap.receipt-no-receipt .admin-order-receipt-status{background:#45453d;color:#d0cec4}
+.admin-order-form select,.admin-order-form input[readonly]{max-width:100%}.admin-order-form input[readonly]{opacity:.9;color:#e9cc73}

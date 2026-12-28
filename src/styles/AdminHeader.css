@@ -7,6 +7,8 @@
   padding: 16px 18px;
   background: var(--candidos-negro, #1a1a1a);
   color: #fff;
+  border-bottom: 1px solid #5d512f;
+  box-shadow: 0 3px 16px #0005;
   position: sticky;
   top: 0;
   z-index: 20;

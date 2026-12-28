@@ -15,6 +15,7 @@ export default function AdminDashboard() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [actualizado, setActualizado] = useState(null);
+  const [mesSeleccionado, setMesSeleccionado] = useState(new Date().toISOString().slice(0, 7));
 
   useEffect(() => {
     let activo = true;
@@ -22,7 +23,7 @@ export default function AdminDashboard() {
       setCargando(true);
       setError("");
       const [v, p, i] = await Promise.all([
-        supabase.from("comprobantes_ventas").select("id,total,creado_en,cliente_id,numero,comprobantes_ventas_items(producto,cantidad,subtotal)").order("creado_en", { ascending: false }),
+        supabase.from("comprobantes_ventas").select("id,total,abonado,saldo,creado_en,cliente_id,numero,comprobantes_ventas_items(producto,cantidad,subtotal)").order("creado_en", { ascending: false }),
         supabase.from("pedidos").select("id,creado_en,total,estado").order("creado_en", { ascending: false }),
         supabase.from("comprobantes_ventas_items").select("producto,cantidad,subtotal")
       ]);
@@ -45,14 +46,26 @@ export default function AdminDashboard() {
   const hoy = inicioDia(ahora);
   const inicioSemana = new Date(hoy);
   inicioSemana.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
-  const inicioMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+  const [anioSel, mesSel] = mesSeleccionado.split("-").map(Number);
+  const inicioMes = new Date(anioSel, mesSel - 1, 1);
+  const finMes = new Date(anioSel, mesSel, 1);
   const total = (lista) => lista.reduce((s, v) => s + Number(v.total || 0), 0);
   const ventasHoy = ventas.filter(v => new Date(v.creado_en) >= hoy);
   const ventasSemana = ventas.filter(v => new Date(v.creado_en) >= inicioSemana);
-  const ventasMes = ventas.filter(v => new Date(v.creado_en) >= inicioMes);
+  const ventasMes = ventas.filter(v => new Date(v.creado_en) >= inicioMes && new Date(v.creado_en) < finMes);
   const totalMes = total(ventasMes);
-  const promedio = ventas.length ? total(ventas) / ventas.length : 0;
+  const cobradoMes = ventasMes.reduce((s,v)=>s+Number(v.abonado||0),0);
+  const pendienteMes = ventasMes.reduce((s,v)=>s+Math.max(0,Number(v.total||0)-Number(v.abonado||0)),0);
+  const mesAnteriorInicio = new Date(anioSel, mesSel - 2, 1);
+  const ventasMesAnterior = ventas.filter(v => new Date(v.creado_en) >= mesAnteriorInicio && new Date(v.creado_en) < inicioMes);
+  const totalMesAnterior = total(ventasMesAnterior);
+  const variacion = totalMesAnterior > 0 ? (totalMes - totalMesAnterior) / totalMesAnterior : null;
+  const proyeccion = totalMesAnterior > 0 ? Math.max(0, totalMes * (1 + Math.max(-0.5, Math.min(0.5, variacion)))) : totalMes;
+  const porcentajeCobro = totalMes > 0 ? cobradoMes / totalMes : 0;
+  const cobradoTotal = ventas.reduce((s, v) => s + Number(v.abonado || 0), 0);
+  const pendienteTotal = ventas.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0);
   const pendientes = pedidos.filter(p => !["completado", "entregado", "cancelado"].includes(String(p.estado || "").toLowerCase()));
+  const recomendaciones = [pendienteMes > 0 ? `Revisar saldos pendientes del período: ${pesos(pendienteMes)}. Contactar primero a clientes con mayor deuda.` : "No hay saldos pendientes registrados en los comprobantes.", porcentajeCobro < 0.8 ? "Mejorar el seguimiento de cobros: el porcentaje cobrado del período es inferior al 80%." : "Mantener el seguimiento de cobros: el nivel de cobro del período es favorable.", ventasMes.length < ventasMesAnterior.length ? "La cantidad de operaciones cayó frente al mes anterior. Reforzar la comunicación de ofertas a clientes activos." : "Sostener la frecuencia de pedidos y trabajar la recompra de clientes habituales."];
 
   const topProductos = useMemo(() => {
     const mapa = new Map();
@@ -68,6 +81,23 @@ export default function AdminDashboard() {
     return { fecha: d, monto };
   }), [ventas, inicioSemana.getTime()]);
   const maxDia = Math.max(1, ...dias.map(d => d.monto));
+  const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(inicioMes);
+  function exportarExcel() {
+    const tasaProyeccion=variacion===null?0:Math.max(-0.5,Math.min(0.5,variacion));
+    const filas = [["Mes","Ventas registradas","Comprobantes","Dinero cobrado","Pendiente de cobro","Variación vs mes anterior","Proyección próximo mes","Proyección +2 meses","Proyección +3 meses","Tipo de dato"], [nombreMes,totalMes,ventasMes.length,cobradoMes,pendienteMes,variacion===null?"Sin base":`${(variacion*100).toFixed(1)}%`,proyeccion,proyeccion*(1+tasaProyeccion),proyeccion*Math.pow(1+tasaProyeccion,2),"Estimaciones, no ventas reales"]];
+    filas.push([], ["Comprobante","Fecha","Cliente ID","Total","Cobrado","Saldo","Forma de pago"]);
+    ventasMes.forEach(v=>filas.push([v.numero,new Date(v.creado_en).toLocaleDateString("es-AR"),v.cliente_id||"",Number(v.total||0),Number(v.abonado||0),Math.max(0,Number(v.total||0)-Number(v.abonado||0)),v.forma_pago||""]));
+    filas.push([], ["Recomendaciones"], ...recomendaciones.map(r=>[r]));
+    const xmlEscape=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    const sheet=filas.map(row=>`<Row>${row.map(v=>`<Cell><Data ss:Type="${typeof v==="number"?"Number":"String"}">${xmlEscape(v)}</Data></Cell>`).join("")}</Row>`).join("");
+    const workbook=`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Resultados"><Table>${sheet}</Table></Worksheet></Workbook>`;
+    const blob=new Blob([workbook],{type:"application/vnd.ms-excel;charset=utf-8;"}); const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download=`Candido-resultados-${mesSeleccionado}.xls`; a.click(); URL.revokeObjectURL(url);
+  }
+  function exportarPdf() {
+    
+    const w=window.open("","_blank"); if(!w){setError("Permití las ventanas emergentes para generar el informe PDF.");return;}
+    w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe ${nombreMes}</title><style>body{font:14px Arial,sans-serif;color:#222;margin:36px}h1{color:#a77d12}h2{margin-top:28px;border-bottom:1px solid #ddd;padding-bottom:8px}.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.kpi{border:1px solid #ddd;padding:14px;border-radius:8px}.kpi b{display:block;font-size:20px;margin-top:6px}li{margin:10px 0;line-height:1.5}.nota{color:#666;font-size:12px;margin-top:30px}@media print{button{display:none}}</style></head><body><h1>Candido’s · Informe mensual</h1><p><b>Período:</b> ${nombreMes}</p><div class="kpis"><div class="kpi">Ventas registradas<b>${pesos(totalMes)}</b></div><div class="kpi">Comprobantes<b>${ventasMes.length}</b></div><div class="kpi">Dinero cobrado<b>${pesos(cobradoMes)}</b></div><div class="kpi">Pendiente de cobro<b>${pesos(pendienteMes)}</b></div></div><h2>Lectura de resultados</h2><p>Las ventas registradas representan el total de comprobantes emitidos durante el período. El dinero cobrado refleja los importes cargados como abonados. El pendiente es la diferencia entre el total y lo abonado.</p><p>Variación respecto del mes anterior: <b>${variacion===null?"No hay datos comparables":`${(variacion*100).toFixed(1)}%`}</b>.</p><p>Proyección para el próximo mes: <b>${pesos(proyeccion)}</b>. Es una estimación simple basada en la variación entre los dos períodos, limitada para evitar extrapolaciones extremas; no representa ventas confirmadas.</p><h2>Oportunidades de mejora</h2><ul>${recomendaciones.map(r=>`<li>${r}</li>`).join("")}</ul><p class="nota">Informe interno generado a partir de los comprobantes cargados en Candido’s. No incluye operaciones que no estén registradas en el sistema.</p><script>window.onload=()=>window.print()<\/script></body></html>`); w.document.close();
+  }
 
   return <div className="admin-dashboard-page">
     <AdminHeader titulo="Candido’s · Administración" />
@@ -108,10 +138,11 @@ export default function AdminDashboard() {
       <section className="admin-dashboard-section">
         <div className="admin-section-heading"><div><span>INDICADORES PRINCIPALES</span><h3>Rendimiento comercial</h3></div><p>Importes calculados sobre comprobantes emitidos.</p></div>
         {cargando ? <div className="admin-loading">Cargando indicadores...</div> : <div className="admin-kpi-grid">
-          <article className="admin-kpi admin-kpi-primary"><div className="admin-kpi-top"><span>Facturación del mes</span><i>↗</i></div><strong>{pesos(totalMes)}</strong><small>{ventasMes.length} operaciones este mes</small></article>
-          <article className="admin-kpi"><div className="admin-kpi-top"><span>Ventas de hoy</span><i>◷</i></div><strong>{pesos(total(ventasHoy))}</strong><small>{ventasHoy.length} comprobantes emitidos</small></article>
-          <article className="admin-kpi"><div className="admin-kpi-top"><span>Ventas de la semana</span><i>▥</i></div><strong>{pesos(total(ventasSemana))}</strong><small>{ventasSemana.length} operaciones desde el lunes</small></article>
-          <article className="admin-kpi"><div className="admin-kpi-top"><span>Ticket promedio</span><i>◈</i></div><strong>{pesos(promedio)}</strong><small>Sobre {ventas.length} comprobantes registrados</small></article>
+          <article className="admin-kpi admin-kpi-primary"><div className="admin-kpi-top"><span>Ventas registradas del mes</span><i>↗</i></div><strong>{pesos(totalMes)}</strong><small>{ventasMes.length} operaciones registradas</small></article>
+          <article className="admin-kpi"><div className="admin-kpi-top"><span>Registrado hoy</span><i>◷</i></div><strong>{pesos(total(ventasHoy))}</strong><small>{ventasHoy.length} comprobantes registrados</small></article>
+          <article className="admin-kpi"><div className="admin-kpi-top"><span>Registrado esta semana</span><i>▥</i></div><strong>{pesos(total(ventasSemana))}</strong><small>{ventasSemana.length} operaciones registradas desde el lunes</small></article>
+          <article className="admin-kpi"><div className="admin-kpi-top"><span>Dinero cobrado</span><i>✓</i></div><strong>{pesos(cobradoTotal)}</strong><small>Importe efectivamente recibido</small></article>
+          <article className="admin-kpi"><div className="admin-kpi-top"><span>Pendiente de cobro</span><i>◷</i></div><strong>{pesos(pendienteTotal)}</strong><small>Saldo que todavía falta ingresar</small></article>
         </div>}
       </section>
 
@@ -129,11 +160,20 @@ export default function AdminDashboard() {
         </article>
       </section>
 
+      <section className="admin-report-tools">
+        <div className="admin-report-heading"><div><span>ANÁLISIS Y EXPORTACIÓN</span><h3>Informe mensual</h3><p>Incluye resultados, lectura del período y oportunidades de mejora.</p></div><input aria-label="Mes del informe" type="month" value={mesSeleccionado} onChange={e=>setMesSeleccionado(e.target.value)} /></div>
+        <div className="admin-report-summary"><div><span>Variación mensual</span><strong>{variacion===null?"Sin base":`${variacion>=0?"+":""}${(variacion*100).toFixed(1)}%`}</strong></div><div><span>Proyección próximo mes</span><strong>{pesos(proyeccion)}</strong></div><div><span>Operaciones del período</span><strong>{ventasMes.length}</strong></div></div>
+        <ul className="admin-report-recommendations">{recomendaciones.map((r,i)=><li key={i}>{r}</li>)}</ul>
+        <div className="admin-report-actions"><button type="button" onClick={exportarPdf}>Exportar informe PDF</button><button type="button" onClick={exportarExcel}>Exportar Excel (.xls)</button></div>
+      </section>
+
       <section className="admin-dashboard-footer-stats">
         <div><span>Pedidos recibidos</span><strong>{cargando ? "—" : pedidos.length}</strong></div>
         <div><span>Por gestionar</span><strong>{cargando ? "—" : pendientes.length}</strong></div>
         <div><span>Comprobantes emitidos</span><strong>{cargando ? "—" : ventas.length}</strong></div>
-        <div><span>Facturación histórica</span><strong>{cargando ? "—" : pesos(total(ventas))}</strong></div>
+        <div><span>Ventas registradas</span><strong>{cargando ? "—" : pesos(total(ventas))}</strong></div>
+        <div><span>Dinero cobrado</span><strong>{cargando ? "—" : pesos(cobradoTotal)}</strong></div>
+        <div><span>Pendiente de cobro</span><strong>{cargando ? "—" : pesos(pendienteTotal)}</strong></div>
       </section>
       <footer className="admin-dashboard-footer">CANDIDO’S <span>·</span> Acompañamos el crecimiento de tu negocio.</footer>
     </main>
