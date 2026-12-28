@@ -41,11 +41,11 @@ alter table public.comprobantes_ventas_secuencia enable row level security;
 -- Los usuarios autenticados del panel pueden consultar comprobantes.
 drop policy if exists "admin lee comprobantes de venta" on public.comprobantes_ventas;
 create policy "admin lee comprobantes de venta" on public.comprobantes_ventas
-  for select to authenticated using (auth.uid() is not null);
+  for select to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 drop policy if exists "admin lee items de comprobantes" on public.comprobantes_ventas_items;
 create policy "admin lee items de comprobantes" on public.comprobantes_ventas_items
-  for select to authenticated using (auth.uid() is not null);
+  for select to authenticated using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
 revoke all on public.comprobantes_ventas_secuencia from anon, authenticated;
 revoke all on public.comprobantes_ventas from anon;
@@ -76,8 +76,8 @@ declare
   v_abonado numeric(14,2);
   v_creado_en timestamptz;
 begin
-  if auth.uid() is null then
-    raise exception 'Se requiere una sesión administrativa.';
+  if auth.uid() is null or coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') <> 'admin' then
+    raise exception 'Acceso denegado: se requiere un usuario con rol admin.';
   end if;
   if not exists (select 1 from public.clientes c where c.id = p_cliente_id) then
     raise exception 'El cliente indicado no existe.';

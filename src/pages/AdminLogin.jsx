@@ -13,7 +13,7 @@ function AdminLogin() {
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  const destino = location.state?.from || "/admin/clientes";
+  const destino = location.state?.from || "/admin";
 
   if (user) {
     navigate(destino, { replace: true });
