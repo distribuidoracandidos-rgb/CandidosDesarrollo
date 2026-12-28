@@ -11,18 +11,11 @@ import Footer from "../components/Footer";
 import Layout from "../components/Layout";
 import HeroSlider from "../components/HeroSlider";
 import Benefits from "../components/Benefits";
+import ComoPedir from "../components/ComoPedir";
 import { useProducts } from "../context/ProductsContext";
 
 function Home() {
   const { productos, loading } = useProducts();
-
-  if (loading) {
-    return (
-      <Layout>
-        <h2>Cargando productos...</h2>
-      </Layout>
-    );
-  }
 
   // Categorías únicas
   const categorias = [...new Set(productos.map((p) => p.CATEGORIA))];
@@ -60,11 +53,14 @@ categorias.forEach((categoria) => {
 
       <Benefits />
 
-      <ServiceCard />
+      <div className="servicios-fila">
+        <ServiceCard />
+      </div>
 
       <h2 id="categorias" className="titulo-seccion">Categorías</h2>
 
       <div className="categorias-grid">
+        {loading && [1, 2, 3, 4].map((n) => <div key={n} className="esqueleto" />)}
         {categorias.map((categoria) => (
           <CategoryCard
             key={categoria}
@@ -81,6 +77,7 @@ categorias.forEach((categoria) => {
       <h2 className="titulo-seccion">Productos destacados</h2>
 
       <div className={`productos-grid ${destacados.length < 4 ? "centrado" : ""}`}>
+        {loading && [1, 2, 3, 4].map((n) => <div key={n} className="esqueleto alto" />)}
         {destacados.map((producto) => (
           <ProductCard
             key={producto.ID}
@@ -88,6 +85,8 @@ categorias.forEach((categoria) => {
           />
         ))}
       </div>
+
+      <ComoPedir listo={!loading} />
 
       <TrustedBy />
 

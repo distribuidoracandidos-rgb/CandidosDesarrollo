@@ -1,0 +1,14 @@
+.migas { margin: 16px 24px 0; font-size: .9rem; }
+.migas a { color: inherit; }
+.catalogo { display: grid; grid-template-columns: 220px 1fr; gap: 20px; margin: 0 24px 40px; align-items: start; }
+.catalogo > .productos-grid { margin: 0; }
+.filtros-lado { background: #1c1c1e; color: #ddd; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.filtros-lado strong { color: var(--amarillo); }
+.filtros-lado label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; }
+.filtros-lado label.check { flex-direction: row; align-items: center; gap: 8px; }
+.filtros-lado select, .filtros-lado input[type="number"] { width: 100%; padding: 8px; border-radius: 8px; border: 0; }
+@media (max-width: 760px) {
+  .catalogo { grid-template-columns: 1fr; margin: 0 12px 30px; }
+  .filtros-lado { display: grid; grid-template-columns: 1fr 1fr; }
+}
+.migas span { text-transform: capitalize; }

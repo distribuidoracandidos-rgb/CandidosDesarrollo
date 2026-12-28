@@ -8,6 +8,7 @@ import {
   FaHouse,
   FaBox,
   FaArrowRight,
+  FaBusSimple,
 } from "react-icons/fa6";
 import { GiSmokingPipe } from "react-icons/gi";
 import { nombreVisible } from "../data/categoryDisplay";
@@ -15,8 +16,9 @@ import { nombreVisible } from "../data/categoryDisplay";
 function CategoryCard({ nombre, slug, foto, cantidad }) {
   const iconos = {
     Cigarrillos: <FaSmoking />,
-    Tabaco: <GiSmokingPipe />,
-    Bebidas: <FaBottleWater />,
+    Tabacos: <GiSmokingPipe />,
+    SUBE: <FaBusSimple />,
+    Bebida: <FaBottleWater />,
     Comestibles: <FaCookie />,
     Snack: <FaCookieBite />,
     Accesorios: <FaBagShopping />,

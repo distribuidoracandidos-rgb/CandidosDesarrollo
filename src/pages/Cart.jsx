@@ -7,8 +7,12 @@ import { useState } from "react";
 import { supabase } from "../services/supabaseClient";
 
 function Cart() {
+  const [pago, setPago] = useState("Efectivo");
   const { cart, total, increase, decrease, removeFromCart } = useCart();
   const [enviando, setEnviando] = useState(false);
+
+  const descuento = pago === "Efectivo" ? Math.round(total * 0.1) : 0;
+  const totalFinal = total - descuento;
 
   async function enviarWhatsapp() {
     setEnviando(true);
@@ -27,24 +31,18 @@ function Cart() {
           }
         } catch {}
 
-        const { data: pedido, error } = await supabase
-          .from("pedidos")
-          .insert({ total, origen })
-          .select()
-          .single();
-
-        if (!error && pedido) {
-          const items = cart.map((p) => ({
-            pedido_id: pedido.id,
+        const { error } = await supabase.rpc("crear_pedido", {
+          p_total: totalFinal,
+          p_origen: origen,
+          p_items: cart.map((p) => ({
             producto_id: String(p.ID),
             producto_nombre: p.Producto,
             tipo: p.tipo,
             cantidad: p.cantidad,
             precio_unitario: p.precio,
-          }));
-
-          await supabase.from("pedido_items").insert(items);
-        }
+          })),
+        });
+        if (error) console.error("No se pudo guardar el pedido:", error);
       }
     } catch (err) {
       console.error("No se pudo guardar el pedido en la base de datos:", err);
@@ -58,11 +56,13 @@ function Cart() {
       mensaje += `   $${(p.precio * p.cantidad).toLocaleString("es-AR")}%0A%0A`;
     });
 
-    mensaje += `%0ATotal: $${total.toLocaleString("es-AR")}`;
+    mensaje += `%0ATotal: $${totalFinal.toLocaleString("es-AR")}`;
+    mensaje += `%0AForma de pago: ${pago}`;
+    if (descuento) mensaje += ` (10%25 de descuento sobre $${total.toLocaleString("es-AR")})`;
     mensaje += "%0A%0AGracias.";
 
     if (typeof window.fbq === "function") {
-      window.fbq("track", "Lead", { value: total, currency: "ARS" });
+      window.fbq("track", "Lead", { value: totalFinal, currency: "ARS" });
     }
 
     window.open(`https://wa.me/5493434162242?text=${mensaje}`, "_blank");
@@ -148,9 +148,23 @@ function Cart() {
       </div>
 
       <div className="carrito-resumen">
+        <fieldset className="pago">
+          <legend>¿Cómo vas a pagar?</legend>
+          {["Efectivo", "Transferencia"].map((p) => (
+            <label key={p}>
+              <input type="radio" name="pago" checked={pago === p} onChange={() => setPago(p)} />
+              {p === "Efectivo" ? "Efectivo (10% de descuento)" : p}
+            </label>
+          ))}
+          {descuento > 0 && (
+            <small>
+              ${total.toLocaleString("es-AR")} − ${descuento.toLocaleString("es-AR")} = ${totalFinal.toLocaleString("es-AR")}
+            </small>
+          )}
+        </fieldset>
         <div className="carrito-total">
           <span>Total</span>
-          <strong>${total.toLocaleString("es-AR")}</strong>
+          <strong>${totalFinal.toLocaleString("es-AR")}</strong>
         </div>
 
         <button className="carrito-enviar" onClick={enviarWhatsapp} disabled={enviando}>

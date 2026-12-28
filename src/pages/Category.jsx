@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { FaArrowLeft } from "react-icons/fa6";
 import "../styles/Home.css";
+import "../styles/Catalogo.css";
 import Layout from "../components/Layout";
 import ProductCard from "../components/ProductCard";
 import SearchBar from "../components/SearchBar";
@@ -12,6 +12,7 @@ const CAMPOS_PRECIO = [
   "Precio_Carton",
   "Precio_Caja",
   "Precio_Blister",
+  "Precio_Pack",
   "Precio_Bulto",
   "Precio_Unidad",
   "Precio_Botella",
@@ -24,12 +25,20 @@ function precioMinimo(producto) {
   return precios.length ? Math.min(...precios) : 0;
 }
 
+function haySinStock(producto) {
+  const valor = producto.Stock ?? producto.STOCK;
+  return valor !== undefined && ["no", "0", "false", "sin stock"].includes(String(valor).toLowerCase());
+}
+
 function Category() {
   const { nombre } = useParams();
   const { productos, loading } = useProducts();
   const [busqueda, setBusqueda] = useState("");
   const [orden, setOrden] = useState("");
   const [marca, setMarca] = useState("");
+  const [minimo, setMinimo] = useState("");
+  const [maximo, setMaximo] = useState("");
+  const [soloStock, setSoloStock] = useState(false);
 
   if (loading) {
     return (
@@ -59,6 +68,10 @@ function Category() {
     filtrados = filtrados.filter((p) => p.Marca === marca);
   }
 
+  if (minimo) filtrados = filtrados.filter((p) => precioMinimo(p) >= Number(minimo));
+  if (maximo) filtrados = filtrados.filter((p) => precioMinimo(p) && precioMinimo(p) <= Number(maximo));
+  if (soloStock) filtrados = filtrados.filter((p) => !haySinStock(p));
+
   if (orden === "asc") {
     filtrados = [...filtrados].sort((a, b) => precioMinimo(a) - precioMinimo(b));
   } else if (orden === "desc") {
@@ -67,9 +80,9 @@ function Category() {
 
   return (
     <Layout>
-      <Link to="/" className="volver-atras">
-        <FaArrowLeft /> Volver atrás
-      </Link>
+      <nav className="migas">
+        <Link to="/">Inicio</Link> › <span>{nombreVisible(nombre)}</span>
+      </nav>
 
       <h1 className="titulo-categoria">{nombreVisible(nombre)}</h1>
 
@@ -85,18 +98,35 @@ function Category() {
           <option value="asc">Menor a mayor</option>
           <option value="desc">Mayor a menor</option>
         </select>
-
-        {marcas.length > 1 && (
-          <select value={marca} onChange={(e) => setMarca(e.target.value)}>
-            <option value="">Todas las marcas</option>
-            {marcas.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        )}
       </div>
+
+      <div className="catalogo">
+        <aside className="filtros-lado">
+          <strong>Filtrar</strong>
+          {marcas.length > 1 && (
+            <label>
+              Marca
+              <select value={marca} onChange={(e) => setMarca(e.target.value)}>
+                <option value="">Todas las marcas</option>
+                {marcas.map((m) => (
+                  <option key={m} value={m}>{m}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            Precio mínimo
+            <input type="number" min="0" value={minimo} onChange={(e) => setMinimo(e.target.value)} />
+          </label>
+          <label>
+            Precio máximo
+            <input type="number" min="0" value={maximo} onChange={(e) => setMaximo(e.target.value)} />
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={soloStock} onChange={(e) => setSoloStock(e.target.checked)} />
+            Solo con stock
+          </label>
+        </aside>
 
       {filtrados.length === 0 ? (
         <p className="sin-resultados">
@@ -109,6 +139,7 @@ function Category() {
           ))}
         </div>
       )}
+      </div>
     </Layout>
   );
 }

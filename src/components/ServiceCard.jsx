@@ -16,7 +16,7 @@ function ServiceCard() {
 
         <a
           className="servicio-boton"
-          href="https://wa.me/5493434162242?text=Hola..."
+          href="https://wa.me/5493434162242?text=Hola%20Candido's,%20me%20interesa%20el%20servicio%20de%20carga%20virtual%20y%20SUBE.%20%C2%BFMe%20cuentan%20m%C3%A1s%3F"
           target="_blank"
           rel="noopener noreferrer"
         >

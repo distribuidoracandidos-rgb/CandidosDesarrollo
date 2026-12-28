@@ -1,10 +1,14 @@
 import { useCart } from "../context/CartContext";
 import "../styles/ProductCard.css";
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import "../styles/Ficha.css";
 import { FaWhatsapp, FaCircleCheck, FaCircleXmark } from "react-icons/fa6";
 
 function ProductCard({ producto }) {
   const { addToCart } = useCart();
+  const [elegido, setElegido] = useState("");
+  const [cuantos, setCuantos] = useState(1);
   const [agregado, setAgregado] = useState("");
   const [mostrarModal, setMostrarModal] = useState(false);
 
@@ -35,6 +39,14 @@ function ProductCard({ producto }) {
 
   const esDestacado = producto.DESTACADO === "SI";
   const esNuevo = producto.NUEVO === "SI";
+
+  const actual = conPrecio.find((f) => f.nombre === elegido) || conPrecio[0];
+
+  function agregar(f) {
+    addToCart({ ...producto, tipo: f.nombre, precio: Number(f.precio) });
+    setAgregado(f.nombre);
+    setTimeout(() => setAgregado(""), 1000);
+  }
 
   return (
     <>
@@ -85,17 +97,7 @@ function ProductCard({ producto }) {
                 className={agregado === f.nombre ? "agregado" : ""}
                 onClick={(e) => {
                   e.stopPropagation();
-                  addToCart({
-                    ...producto,
-                    tipo: f.nombre,
-                    precio: Number(f.precio),
-                  });
-
-                  setAgregado(f.nombre);
-
-                  setTimeout(() => {
-                    setAgregado("");
-                  }, 1000);
+                  agregar(f);
                 }}
               >
                 {agregado === f.nombre ? "✔ Agregado" : `+ ${f.nombre}`}
@@ -106,9 +108,7 @@ function ProductCard({ producto }) {
             <a
               onClick={(e) => e.stopPropagation()}
               className="boton-contactar"
-              href={`https://wa.me/5493434162242?text=Hola%20Candido's%2C%20quiero%20consultar%20por%20${encodeURIComponent(
-                producto.Producto || ""
-              )}.`}
+              href={`https://wa.me/5493434162242?text=${encodeURIComponent(`Hola Candido's, me interesa el servicio de ${producto.Producto}. ¿Me cuentan más?`)}`}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -118,60 +118,71 @@ function ProductCard({ producto }) {
         </div>
       </div>
 
-      {mostrarModal && (
-        <div className="modal-overlay" onClick={() => setMostrarModal(false)}>
-          <div className="modal-producto" onClick={(e) => e.stopPropagation()}>
-            <button className="cerrar-modal" onClick={() => setMostrarModal(false)}>
-              ✕
-            </button>
-
-            {(esDestacado || esNuevo) && (
-              <div className="modal-etiquetas">
-                {esNuevo && <span className="etiqueta etiqueta-nuevo">Nuevo</span>}
-                {esDestacado && <span className="etiqueta etiqueta-destacado">Destacado</span>}
+      {mostrarModal &&
+        createPortal(
+          <div className="ficha-fondo" onClick={() => setMostrarModal(false)}>
+            <aside className="ficha" role="dialog" aria-label={producto.Producto} onClick={(e) => e.stopPropagation()}>
+              <button className="ficha-cerrar" onClick={() => setMostrarModal(false)} aria-label="Cerrar">✕</button>
+              <div className="ficha-foto">
+                <img src={`/imagenes/productos/${producto.FOTO}`} alt={producto.Producto} />
               </div>
-            )}
-
-            <div className="modal-imagen-wrapper">
-              <img
-                src={`/imagenes/productos/${producto.FOTO}`}
-                alt={producto.Producto}
-              />
-            </div>
-
-            <div className="modal-info">
+              <span className="marca">{producto.Marca}</span>
               <h2>{producto.Producto}</h2>
-              <p><strong>Marca:</strong> {producto.Marca}</p>
-              <p><strong>Presentación:</strong> {producto.Presentacion}</p>
-
-              {conPrecio.map((f) => (
-                <p key={f.nombre}>
-                  <strong>{f.nombre}:</strong> ${Number(f.precio).toLocaleString("es-AR")}
-                </p>
-              ))}
-
-              <p>
-                <strong>Descripción:</strong> {producto.OBSERVACIONES}
-              </p>
-
-              <p>
-                <strong>Stock:</strong> {sinStock ? "Sin stock" : "Disponible"}
-              </p>
-
-            <a
-                className="modal-whatsapp"
-                href={`https://wa.me/5493434162242?text=Hola%20Candido's%2C%20quiero%20consultar%20por%20${encodeURIComponent(
-                  producto.Producto || ""
-                )}.`}
+              <p>{producto.Presentacion}</p>
+              {producto.OBSERVACIONES && <p>{producto.OBSERVACIONES}</p>}
+              <div className={`producto-stock ${sinStock ? "sin-stock" : "en-stock"}`}>
+                {sinStock ? <FaCircleXmark /> : <FaCircleCheck />}
+                {sinStock ? "Sin stock" : "En stock"}
+              </div>
+              {actual && (
+                <>
+                  <strong className="ficha-precio">${Number(actual.precio).toLocaleString("es-AR")}</strong>
+                  <div className="ficha-chips">
+                    {conPrecio.map((f) => (
+                      <button key={f.nombre} className={f === actual ? "activo" : ""} onClick={() => setElegido(f.nombre)}>
+                        {f.nombre}
+                      </button>
+                    ))}
+                  </div>
+                  {!sinStock && (
+                    <div className="ficha-compra">
+                      <button onClick={() => setCuantos(Math.max(1, cuantos - 1))} aria-label="Restar">−</button>
+                      <span>{cuantos}</span>
+                      <button onClick={() => setCuantos(cuantos + 1)} aria-label="Sumar">+</button>
+                      <button
+                        className="ficha-agregar"
+                        onClick={() => {
+                          for (let i = 0; i < cuantos; i++) agregar(actual);
+                          setCuantos(1);
+                        }}
+                      >
+                        {agregado === actual.nombre ? "✔ Agregado" : "Agregar al pedido"}
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+              <div className="ficha-envio">
+                Envío gratis en Paraná, lun a vie de 9 a 16 hs
+                <br />
+                Transferencia, o efectivo con 10% de descuento
+              </div>
+              <a
+                className="ficha-whatsapp"
+                href={`https://wa.me/5493434162242?text=${encodeURIComponent(
+                  conPrecio.length
+                    ? `Hola Candido's, quiero consultar por ${producto.Producto}.`
+                    : `Hola Candido's, me interesa el servicio de ${producto.Producto}. ¿Me cuentan más?`
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <FaWhatsapp /> Consultar por WhatsApp
+                <FaWhatsapp /> {conPrecio.length ? "Consultar por WhatsApp" : "Consultar este servicio"}
               </a>
-            </div>
-          </div>
-        </div>
-      )}
+            </aside>
+          </div>,
+          document.body
+        )}
     </>
   );
 }

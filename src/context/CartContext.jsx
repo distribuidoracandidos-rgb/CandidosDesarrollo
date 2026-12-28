@@ -6,10 +6,12 @@ export function CartProvider({ children }) {
 
   const [cart, setCart] = useState([]);
   const [mensaje, setMensaje] = useState("");
+  const [ultimo, setUltimo] = useState({ foto: "", n: 0 });
 
 
   function addToCart(producto) {
-    setMensaje("✅ Producto agregado");
+    setMensaje("Producto agregado");
+    setUltimo((u) => ({ foto: producto.FOTO, n: u.n + 1 }));
 
 setTimeout(() => {
   setMensaje("");
@@ -100,6 +102,7 @@ console.log(total);
         removeFromCart,
         total,
         mensaje,
+        ultimo,
       }}
     >
       {children}

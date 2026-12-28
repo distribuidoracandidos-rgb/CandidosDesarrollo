@@ -1,0 +1,20 @@
+.ficha-fondo { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 14px; }
+.ficha { position: relative; width: min(720px, 100%); max-height: 100%; overflow-y: auto; background: #fff; color: #222; border-radius: 20px; border-top: 6px solid var(--amarillo); padding: 22px; display: grid; grid-template-columns: 270px 1fr; column-gap: 22px; row-gap: 8px; align-content: start; }
+.ficha > * { grid-column: 2; }
+.ficha h2 { font-size: 1.3rem; }
+.ficha-cerrar { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 1.3rem; cursor: pointer; }
+.ficha > .ficha-foto { grid-column: 1; grid-row: 1 / span 12; height: 320px; border-radius: 14px; background: #f6f6f6; display: grid; place-items: center; }
+.ficha-foto img { max-width: 85%; max-height: 280px; object-fit: contain; }
+.ficha-precio { font-size: 1.6rem; }
+.ficha-chips, .ficha-compra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ficha button:not(.ficha-cerrar) { border: 1.5px solid #ddd; background: #fff; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; }
+.ficha .ficha-chips button.activo { border-color: var(--amarillo); background: #fff6d9; }
+.ficha .ficha-compra button.ficha-agregar { flex: 1; background: var(--amarillo); border-color: var(--amarillo); }
+.ficha-envio { background: #f6f6f6; border-radius: 10px; padding: 10px; font-size: .8rem; }
+.ficha-whatsapp { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 10px; border: 1.5px solid #16a34a; color: #16a34a; font-weight: 700; text-decoration: none; }
+@media (max-width: 700px) {
+  .ficha { grid-template-columns: 1fr; }
+  .ficha > * { grid-column: 1; }
+  .ficha > .ficha-foto { grid-row: auto; height: 160px; margin-top: 18px; }
+  .ficha-foto img { max-height: 145px; }
+}
