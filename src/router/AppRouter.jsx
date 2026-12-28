@@ -17,6 +17,7 @@ const Faq = lazy(() => import("../pages/Faq"));
 const Privacy = lazy(() => import("../pages/Privacy"));
 const Terms = lazy(() => import("../pages/Terms"));
 const AdminLogin = lazy(() => import("../pages/AdminLogin"));
+const AdminDashboard = lazy(() => import("../pages/AdminDashboard"));
 const AdminClientes = lazy(() => import("../pages/AdminClientes"));
 const AdminClienteDetalle = lazy(() => import("../pages/AdminClienteDetalle"));
 
@@ -43,6 +44,15 @@ function AppRouter() {
           <Route path="/terminos" element={<Terms />} />
 
           <Route path="/admin/login" element={<AdminLogin />} />
+
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/pedidos-recibidos"

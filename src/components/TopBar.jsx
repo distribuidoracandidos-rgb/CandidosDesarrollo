@@ -27,7 +27,7 @@ function TopBar() {
       </div>
 
       <div className="topbar-accesos">
-        <Link to="/admin/login" className="topbar-login">
+        <Link to="/admin/login?reauth=1" className="topbar-login">
           <FaCircleUser /> Ingresar
         </Link>
       </div>
