@@ -1,22 +1,32 @@
-import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "../styles/AdminLogin.css";
 
 function AdminLogin() {
-  const { login, user } = useAuth();
+  const { login, user, cargando: verificandoSesion, logout } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [preparando, setPreparando] = useState(true);
 
   const destino = "/admin";
 
-  if (user?.app_metadata?.role === "admin") {
-    return <Navigate to={destino} replace />;
-  }
+  // Abrir explícitamente "Ingresar" siempre muestra el formulario.
+  // Si quedó una sesión anterior, se cierra una sola vez al entrar a esta ruta.
+  useEffect(() => {
+    if (verificandoSesion) return;
+    let vigente = true;
+    async function prepararAcceso() {
+      if (user) await logout();
+      if (vigente) setPreparando(false);
+    }
+    prepararAcceso();
+    return () => { vigente = false; };
+  }, [verificandoSesion]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -36,6 +46,8 @@ function AdminLogin() {
 
     navigate(destino, { replace: true });
   }
+
+  if (preparando || verificandoSesion) return <div className="admin-login-wrapper"><p className="admin-login-loading">Preparando acceso seguro...</p></div>;
 
   return (
     <div className="admin-login-wrapper">

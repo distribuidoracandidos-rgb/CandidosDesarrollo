@@ -41,3 +41,53 @@
 .admin-orders-notice{background:#45402b;color:#f0d98e;border:1px solid #776638}
 @media(max-width:900px){.admin-orders-layout{grid-template-columns:minmax(250px,.8fr) minmax(0,1.2fr)}}
 @media(max-width:760px){.admin-orders-content{padding:22px 14px 40px}.admin-orders-layout{grid-template-columns:1fr}.admin-orders-list{max-height:42vh}.admin-order-detail{min-height:0;padding:18px}.admin-orders-heading{align-items:flex-start;flex-direction:column;gap:10px}}
+
+
+/* FIX DEFINITIVO: neutraliza el max-width heredado de .admin-page (900px),
+   que generaba las dos franjas blancas laterales en escritorio. */
+html:has(.admin-orders-page), body:has(.admin-orders-page), #root:has(.admin-orders-page) {
+  min-height: 100%;
+  background: #242521;
+}
+.admin-page.admin-orders-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none !important;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 0 0 0 !important;
+  overflow-x: clip;
+  background: #242521;
+}
+.admin-orders-page > .admin-header {
+  width: 100%;
+  flex: 0 0 auto;
+  padding-left: clamp(18px, 3vw, 48px);
+  padding-right: clamp(18px, 3vw, 48px);
+  background: #1d1e1a;
+  border-bottom: 1px solid #424238;
+}
+.admin-orders-page > .admin-orders-content {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding-left: clamp(18px, 3vw, 48px);
+  padding-right: clamp(18px, 3vw, 48px);
+}
+.admin-orders-layout {
+  grid-template-columns: minmax(320px, 0.72fr) minmax(0, 1.8fr);
+  min-height: calc(100vh - 205px);
+}
+.admin-orders-list { max-height: none; min-height: 520px; }
+.admin-order-detail { min-height: 520px; }
+@media (max-width: 900px) {
+  .admin-orders-layout { grid-template-columns: minmax(260px, .8fr) minmax(0, 1.2fr); }
+}
+@media (max-width: 760px) {
+  .admin-orders-page > .admin-orders-content { padding-left: 14px; padding-right: 14px; }
+  .admin-orders-layout { grid-template-columns: 1fr; min-height: 0; }
+  .admin-orders-list { min-height: 0; max-height: 42vh; }
+  .admin-order-detail { min-height: 0; }
+}
