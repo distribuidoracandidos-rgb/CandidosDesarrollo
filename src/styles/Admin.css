@@ -450,3 +450,65 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* ===== Ventas agrupadas y comprobantes ===== */
+.admin-alerta{margin:14px 16px;padding:12px 14px;border:1px solid #efc3bd;border-radius:9px;background:#fff4f2;color:#8c2e22;font-size:13px}
+.admin-form-venta-nueva{background:#f7f7f7}
+.admin-venta-seccion-titulo{display:flex;flex-direction:column;gap:3px}
+.admin-venta-seccion-titulo span,.admin-carrito-item small{font-size:12px;color:#777}
+.admin-linea-agregar{display:flex;flex-direction:column;gap:9px;padding:12px;background:#fff;border:1px solid #e8e8e8;border-radius:9px}
+.admin-linea-agregar select,.admin-pago-grid select,.admin-pago-grid input,.admin-carga-manual input,.admin-resumen-venta input{width:100%;min-width:0;padding:10px;border:1px solid #ddd;border-radius:8px;background:#fff;font:inherit}
+.admin-linea-agregar .admin-form-venta-fila button,.admin-carga-manual button{padding:10px 14px;border:0;border-radius:8px;background:#242424;color:#fff;font-weight:700}
+.admin-linea-agregar .admin-form-venta-fila button:disabled,.admin-carga-manual button:disabled{opacity:.4}
+.admin-carga-manual{padding:12px;background:#fff;border:1px solid #e8e8e8;border-radius:9px}
+.admin-carga-manual summary{cursor:pointer;font-size:13px;font-weight:700;margin-bottom:8px}
+.admin-carga-manual[open]{display:flex;flex-direction:column;gap:9px}
+.admin-carrito-venta{padding:12px;background:#fff;border:1px solid #e8e8e8;border-radius:9px}
+.admin-carrito-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.admin-carrito-item:last-child{border-bottom:0}
+.admin-carrito-item>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.admin-carrito-item>div strong{overflow-wrap:anywhere}
+.admin-carrito-item>button{border:0;background:#f1f1f1;border-radius:50%;width:28px;height:28px;font-size:20px;cursor:pointer}
+.admin-resumen-venta{display:flex;flex-direction:column;gap:8px;padding:12px;background:#fff;border:1px solid #e8e8e8;border-radius:9px}
+.admin-resumen-venta>div,.admin-resumen-venta>label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-resumen-venta label{font-size:13px}
+.admin-resumen-venta input{max-width:145px;text-align:right}
+.admin-resumen-venta .admin-total-venta{padding-top:9px;border-top:1px solid #ddd;font-size:18px}
+.admin-total-venta strong{font-size:22px}
+.admin-pago-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.admin-pago-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.admin-saldo-preview{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:8px;background:#fff2cc;font-size:14px}
+.admin-saldo-preview strong{font-size:18px}
+.admin-lista-titulo{font-size:16px;margin:8px 0}
+.admin-comprobante-lista{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:#fff;border:1px solid #e9e9e9;border-radius:10px;text-align:left;cursor:pointer}
+.admin-comprobante-lista>span{display:flex;flex-direction:column;gap:4px}
+.admin-comprobante-lista small{color:#777;font-size:12px}
+.admin-comprobante-lista>strong{white-space:nowrap}
+.admin-ventas-antiguas{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.admin-ventas-antiguas>strong{font-size:13px;color:#777}
+.admin-ticket-overlay{position:fixed;inset:0;z-index:1000;overflow:auto;background:#242424d9;padding:20px 12px}
+.admin-ticket-acciones{position:sticky;top:0;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;max-width:720px;margin:0 auto 12px}
+.admin-ticket-acciones button{border:0;border-radius:8px;padding:10px 14px;background:#f4b400;color:#111;font-weight:700;cursor:pointer}
+.admin-ticket{width:min(100%,620px);margin:0 auto 30px;padding:32px;background:#fff;color:#171717;box-shadow:0 8px 30px #0004;font-family:Arial,sans-serif}
+.admin-ticket header{text-align:center;border-bottom:3px solid #f4b400;padding-bottom:16px}
+.admin-ticket header img{display:block;max-width:180px;max-height:75px;object-fit:contain;margin:0 auto 8px}
+.admin-ticket header h1{margin:0;font-size:34px;font-style:italic}
+.admin-ticket header p{margin:3px 0 12px;font-size:12px;font-weight:700;letter-spacing:1px}
+.admin-ticket header b{font-size:13px;font-style:italic}
+.admin-ticket hr{border:0;border-top:1px dashed #888;margin:16px 0}
+.admin-ticket-datos{display:flex;flex-direction:column;gap:7px;font-size:13px;margin-bottom:16px}
+.admin-ticket table{width:100%;border-collapse:collapse;font-size:12px}
+.admin-ticket th{padding:9px 6px;background:#f4b400;text-align:right}
+.admin-ticket th:first-child,.admin-ticket td:first-child{text-align:left}
+.admin-ticket td{padding:9px 6px;border-bottom:1px solid #e5e5e5;text-align:right;vertical-align:top}
+.admin-ticket td small{display:block;color:#777;margin-top:3px}
+.admin-ticket-totales{width:min(100%,330px);margin:16px 0 0 auto}
+.admin-ticket-totales p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:6px 8px;font-size:13px}
+.admin-ticket-totales .final{margin:6px 0;background:#f4b400;border-radius:6px;font-size:18px;font-weight:800;padding:11px 8px}
+.admin-ticket-notas{font-size:12px;color:#555;margin-top:18px}
+.admin-ticket footer{text-align:center;margin-top:28px;padding-top:14px;border-top:1px dashed #888}
+.admin-ticket footer strong{font-size:16px}
+.admin-ticket footer p{margin:6px 0;font-size:12px}
+.admin-ticket footer small{font-size:10px;color:#777}
+@media(max-width:540px){.admin-pago-grid{grid-template-columns:1fr}.admin-ticket{padding:20px 14px}.admin-ticket table{font-size:10px}.admin-ticket td,.admin-ticket th{padding:7px 4px}}
+@media print{body *{visibility:hidden!important}.admin-ticket-overlay,.admin-ticket-overlay *{visibility:visible!important}.admin-ticket-overlay{position:absolute;inset:0;padding:0;background:#fff;overflow:visible}.admin-ticket-acciones{display:none!important}.admin-ticket{width:100%;max-width:none;margin:0;padding:12mm;box-shadow:none}.admin-ticket table{break-inside:auto}.admin-ticket tr{break-inside:avoid}}
