@@ -1,4 +1,5 @@
-import { FaTruckFast, FaCircleXmark, FaWhatsapp } from "react-icons/fa6";
+import { Link } from "react-router-dom";
+import { FaTruckFast, FaCircleXmark, FaWhatsapp, FaCircleUser } from "react-icons/fa6";
 import "../styles/TopBar.css";
 
 function TopBar() {
@@ -25,6 +26,11 @@ function TopBar() {
         </span>
       </div>
 
+      <div className="topbar-accesos">
+        <Link to="/admin/login" className="topbar-login">
+          <FaCircleUser /> Ingresar
+        </Link>
+      </div>
     </div>
   );
 }

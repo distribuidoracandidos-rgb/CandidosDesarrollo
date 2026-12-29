@@ -1,7 +1,6 @@
 import "../styles/Home.css";
 import CategoryCard from "../components/CategoryCard";
 import ProductCard from "../components/ProductCard";
-import ProductCarousel from "../components/ProductCarousel";
 import ServiceCard from "../components/ServiceCard";
 import BrandsCarousel from "../components/BrandsCarousel";
 import TrustedBy from "../components/TrustedBy";
@@ -77,12 +76,15 @@ categorias.forEach((categoria) => {
 
       <h2 className="titulo-seccion">Productos destacados</h2>
 
-      <ProductCarousel className={destacados.length <= 4 ? "pocas-tarjetas" : ""}>
+      <div className={`productos-grid ${destacados.length < 4 ? "centrado" : ""}`}>
         {loading && [1, 2, 3, 4].map((n) => <div key={n} className="esqueleto alto" />)}
         {destacados.map((producto) => (
-          <ProductCard key={producto.ID} producto={producto} />
+          <ProductCard
+            key={producto.ID}
+            producto={producto}
+          />
         ))}
-      </ProductCarousel>
+      </div>
 
       <ComoPedir listo={!loading} />
 

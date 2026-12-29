@@ -95,9 +95,3 @@
     text-align: center;
   }
 }
-
-/* El acceso al administrador queda únicamente en el encabezado principal. */
-.topbar { grid-template-columns: auto 1fr; }
-@media (max-width: 760px) {
-  .topbar { grid-template-columns: 1fr; }
-}
