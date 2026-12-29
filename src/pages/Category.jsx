@@ -4,6 +4,7 @@ import "../styles/Home.css";
 import "../styles/Catalogo.css";
 import Layout from "../components/Layout";
 import ProductCard from "../components/ProductCard";
+import ProductCarousel from "../components/ProductCarousel";
 import SearchBar from "../components/SearchBar";
 import { useProducts } from "../context/ProductsContext";
 import { nombreVisible } from "../data/categoryDisplay";
@@ -133,11 +134,11 @@ function Category() {
           No encontramos productos que coincidan con tu búsqueda.
         </p>
       ) : (
-        <div className={`productos-grid ${filtrados.length < 4 ? "centrado" : ""}`}>
+        <ProductCarousel className={filtrados.length <= 4 ? "pocas-tarjetas" : ""}>
           {filtrados.map((producto) => (
             <ProductCard key={producto.ID} producto={producto} />
           ))}
-        </div>
+        </ProductCarousel>
       )}
       </div>
     </Layout>
