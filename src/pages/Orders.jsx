@@ -8,123 +8,98 @@ import "../styles/AdminOrders.css";
 const pesos = (n) => `$ ${Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 })}`;
 const fecha = (v) => v ? new Date(v).toLocaleString("es-AR", { dateStyle:"short", timeStyle:"short" }) : "Fecha no disponible";
 
-async function cargarImagenTicket(src) {
-  const img = new Image();
-  img.src = src;
-  await new Promise((resolve, reject) => { img.onload = resolve; img.onerror = () => reject(new Error(`No se pudo cargar ${src}`)); });
-  return img;
+function cargarImagen(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
 }
 
 async function crearImagenTicket(datos) {
-  const ancho = 1000, margen = 64, altoLinea = 52;
-  const alto = 1120 + datos.items.length * altoLinea;
+  const ancho = 900, margen = 54, altoLinea = 43;
+  const alto = 1000 + datos.items.length * altoLinea;
   const canvas = document.createElement("canvas"); canvas.width = ancho; canvas.height = alto;
   const ctx = canvas.getContext("2d");
-  const [logo, qr] = await Promise.all([cargarImagenTicket("/candido-logo.jpg"), cargarImagenTicket("/instagram-qr.jpg")]);
-  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, ancho, alto);
-  const amarillo = "#F4B400", negro = "#151515", gris = "#666", linea = "#dedede";
-  // Encabezado: logo original a la izquierda y título a la derecha.
-  ctx.drawImage(logo, margen, 42, 235, 220);
-  ctx.fillStyle = negro; ctx.textAlign = "left"; ctx.font = "bold 43px Arial";
-  ctx.fillText("COMPROBANTE", 340, 100); ctx.fillText("INTERNO DE VENTA", 340, 153);
-  ctx.fillStyle = gris; ctx.font = "bold 21px Arial"; ctx.fillText("CANDIDO’S · DISTRIBUIDORA MAYORISTA", 340, 195);
-  ctx.font = "italic 19px Arial"; ctx.fillText("Acompañamos el crecimiento de tu negocio.", 340, 230);
-  ctx.fillStyle = amarillo; ctx.fillRect(margen, 285, ancho - margen * 2, 5);
+  const [logo, qr] = await Promise.all([cargarImagen("/candido-logo.jpg"), cargarImagen("/instagram-qr.jpg")]);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,ancho,alto);
 
-  let y = 345;
-  ctx.fillStyle = negro; ctx.font = "bold 24px Arial"; ctx.textAlign = "left";
-  ctx.fillText(`Comprobante N.º ${String(datos.numero).padStart(7, "0")}`, margen, y);
-  ctx.font = "20px Arial"; ctx.fillStyle = gris;
-  ctx.fillText(`Fecha: ${fecha(datos.creado_en)}`, margen, y + 42);
-  ctx.fillStyle = negro; ctx.font = "bold 21px Arial"; ctx.fillText(`Cliente: ${datos.cliente || "Consumidor final"}`, margen, y + 88);
-  if (datos.telefono) { ctx.font = "18px Arial"; ctx.fillStyle = gris; ctx.fillText(`Teléfono: ${datos.telefono}`, margen, y + 126); }
-  y += datos.telefono ? 180 : 145;
-  ctx.strokeStyle = negro; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(margen, y); ctx.lineTo(ancho - margen, y); ctx.stroke(); ctx.setLineDash([]);
-
-  y += 42; ctx.fillStyle = negro; ctx.fillRect(margen, y - 30, ancho - margen * 2, 48);
-  ctx.fillStyle = "#fff"; ctx.font = "bold 18px Arial"; ctx.textAlign = "left"; ctx.fillText("PRODUCTO", margen + 14, y);
-  ctx.textAlign = "right"; ctx.fillText("CANT.", 650, y); ctx.fillText("PRECIO UNIT.", 810, y); ctx.fillText("SUBTOTAL", ancho - margen - 12, y);
-  y += 55; ctx.font = "19px Arial";
-  datos.items.forEach((it, index) => {
-    ctx.fillStyle = negro; ctx.textAlign = "left";
-    const nombre = `${it.nombre}${it.formato ? ` · ${it.formato}` : ""}`;
-    ctx.fillText(nombre.length > 43 ? `${nombre.slice(0, 40)}…` : nombre, margen + 14, y);
-    ctx.textAlign = "right"; ctx.fillText(String(it.cantidad), 650, y);
-    ctx.fillText(pesos(it.precio_unitario), 810, y);
-    ctx.fillText(pesos(it.cantidad * it.precio_unitario), ancho - margen - 12, y);
-    ctx.strokeStyle = linea; ctx.beginPath(); ctx.moveTo(margen, y + 17); ctx.lineTo(ancho - margen, y + 17); ctx.stroke();
-    y += altoLinea;
-  });
-  y += 26;
-  const totalX = 610, valorX = ancho - margen - 12;
-  const filas = [["Subtotal", datos.subtotal], ["Descuento", datos.descuento]];
-  filas.forEach(([label, val]) => { ctx.textAlign = "left"; ctx.fillStyle = gris; ctx.font = "20px Arial"; ctx.fillText(label, totalX, y); ctx.textAlign = "right"; ctx.fillText(pesos(val), valorX, y); y += 38; });
-  ctx.fillStyle = amarillo; ctx.fillRect(totalX - 12, y - 28, ancho - margen - totalX + 24, 52);
-  ctx.fillStyle = negro; ctx.font = "bold 27px Arial"; ctx.textAlign = "left"; ctx.fillText("TOTAL", totalX, y + 7); ctx.textAlign = "right"; ctx.fillText(pesos(datos.total), valorX, y + 7);
-  y += 85;
-  ctx.fillStyle = negro; ctx.textAlign = "left"; ctx.font = "19px Arial";
-  ctx.fillText(`Forma de pago: ${datos.forma_pago || "No especificada"}`, margen, y); y += 38;
-  ctx.fillText(`Importe abonado: ${pesos(datos.abonado)}`, margen, y); y += 38;
-  ctx.fillText(`Saldo pendiente: ${pesos(datos.saldo)}`, margen, y); y += 42;
-  ctx.strokeStyle = negro; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.moveTo(margen, y); ctx.lineTo(ancho - margen, y); ctx.stroke(); ctx.setLineDash([]);
-
-  y += 58; ctx.fillStyle = negro; ctx.font = "bold italic 27px Arial"; ctx.textAlign = "left"; ctx.fillText("¡Gracias por elegirnos!", margen, y);
-  ctx.font = "18px Arial"; ctx.fillStyle = gris; ctx.fillText("Visitá nuestra página web:", margen, y + 48);
-  const webText = "https://candidos-desarrollo.vercel.app/";
-  ctx.font = "bold 20px Arial"; ctx.fillStyle = "#1558B0"; ctx.fillText(webText, margen, y + 82);
-  const linkWidth = ctx.measureText(webText).width;
-  ctx.strokeStyle = "#1558B0"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(margen, y + 87); ctx.lineTo(margen + linkWidth, y + 87); ctx.stroke();
-  ctx.font = "italic 17px Arial"; ctx.fillStyle = gris; ctx.fillText("Seguinos en Instagram", margen, y + 125);
-  // QR original de Canva, sin regenerarlo.
-  const qrSize = 190, qrX = ancho - margen - qrSize, qrY = y - 35;
-  ctx.fillStyle = amarillo; ctx.fillRect(qrX - 8, qrY - 8, qrSize + 16, qrSize + 16);
-  ctx.fillStyle = "#fff"; ctx.fillRect(qrX - 3, qrY - 3, qrSize + 6, qrSize + 6);
-  ctx.drawImage(qr, qrX, qrY, qrSize, qrSize);
-  ctx.fillStyle = negro; ctx.font = "bold 17px Arial"; ctx.textAlign = "center"; ctx.fillText("INSTAGRAM", qrX + qrSize / 2, qrY + qrSize + 28);
-  ctx.fillStyle = negro; ctx.fillRect(0, alto - 22, ancho * .55, 22); ctx.fillStyle = amarillo; ctx.fillRect(ancho * .55, alto - 22, ancho * .45, 22);
-  ctx.textAlign = "left"; ctx.fillStyle = gris; ctx.font = "15px Arial"; ctx.fillText("Comprobante interno de venta · No válido como factura fiscal", margen, alto - 48);
-
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.94));
-  return { blob, linkRect: { x: margen, y: y + 55, width: linkWidth, height: 34, canvasWidth: ancho, canvasHeight: alto } };
+  // Encabezado: logo original alineado a la izquierda y datos de la empresa.
+  if (logo) {
+    const maxW = 220, maxH = 145, ratio = Math.min(maxW / logo.width, maxH / logo.height);
+    const w = logo.width * ratio, h = logo.height * ratio;
+    ctx.drawImage(logo, margen, 35, w, h);
+  }
+  ctx.textAlign = "right"; ctx.fillStyle = "#171717"; ctx.font = "bold 34px Arial";
+  ctx.fillText("CANDIDO'S", ancho-margen, 70);
+  ctx.font = "bold 17px Arial"; ctx.fillText("DISTRIBUIDORA MAYORISTA", ancho-margen, 101);
+  ctx.fillStyle = "#9a7200"; ctx.font = "bold 15px Arial";
+  ctx.fillText("Acompañamos el crecimiento de tu negocio.", ancho-margen, 132);
+  ctx.textAlign = "left"; ctx.fillStyle = "#222"; ctx.font = "20px Arial";
+  ctx.fillText(`Comprobante N° ${datos.numero}`, margen, 215);
+  ctx.fillText(`Fecha: ${fecha(datos.creado_en)}`, margen, 250);
+  ctx.fillText(`Cliente: ${datos.cliente}`, margen, 285);
+  if(datos.telefono) ctx.fillText(`Teléfono: ${datos.telefono}`, margen, 320);
+  let y = datos.telefono ? 380 : 345;
+  ctx.fillStyle="#f4b400"; ctx.fillRect(margen,y-27,ancho-margen*2,39);
+  ctx.fillStyle="#171717"; ctx.font="bold 16px Arial"; ctx.textAlign="left"; ctx.fillText("PRODUCTO",margen+12,y);
+  ctx.textAlign="right"; ctx.fillText("CANT.",ancho-330,y); ctx.fillText("PRECIO",ancho-190,y); ctx.fillText("IMPORTE",ancho-margen-10,y);
+  y += 48; ctx.font="16px Arial"; ctx.textAlign="left";
+  datos.items.forEach(it=>{ctx.fillStyle="#222";ctx.fillText(`${it.nombre}${it.formato ? ` · ${it.formato}` : ""}`.slice(0,42),margen+12,y);ctx.textAlign="right";ctx.fillText(String(it.cantidad),ancho-330,y);ctx.fillText(pesos(it.precio_unitario),ancho-190,y);ctx.fillText(pesos(it.cantidad*it.precio_unitario),ancho-margen-10,y);ctx.textAlign="left";y+=altoLinea;});
+  y+=15;ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(margen,y);ctx.lineTo(ancho-margen,y);ctx.stroke();y+=43;
+  const filas=[["Subtotal",datos.subtotal],["Descuento",datos.descuento],["TOTAL",datos.total],["Forma de pago",datos.forma_pago],["Abonado",datos.abonado],["Saldo pendiente",datos.saldo]];
+  filas.forEach(([label,val])=>{ctx.textAlign="left";ctx.font=label==="TOTAL"?"bold 25px Arial":"18px Arial";ctx.fillStyle=label==="TOTAL"?"#111":"#222";if(label==="TOTAL")ctx.fillRect(margen,y-24,ancho-margen*2,38);if(label==="TOTAL")ctx.fillStyle="#f4b400";ctx.fillText(label,margen+12,y);ctx.textAlign="right";ctx.fillText(typeof val==="number"?pesos(val):String(val),ancho-margen-12,y);y+=38;});
+  y+=25; ctx.strokeStyle="#ddd";ctx.beginPath();ctx.moveTo(margen,y);ctx.lineTo(ancho-margen,y);ctx.stroke();y+=42;
+  ctx.textAlign="left";ctx.fillStyle="#171717";ctx.font="bold 19px Arial";ctx.fillText("¡Gracias por confiar en Candido's!",margen,y);y+=30;
+  ctx.font="14px Arial";ctx.fillStyle="#555";ctx.fillText("Visitá nuestra página web:",margen,y);y+=24;
+  const linkTop = y - 16; const linkBottom = y + 5;
+  ctx.font="bold 16px Arial";ctx.fillStyle="#1759a5";ctx.fillText("https://candidos-desarrollo.vercel.app/",margen,y);
+  const linkRight = margen + ctx.measureText("https://candidos-desarrollo.vercel.app/").width;
+  ctx.strokeStyle="#1759a5";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(margen,y+4);ctx.lineTo(linkRight,y+4);ctx.stroke();
+  ctx.font="13px Arial";ctx.fillStyle="#777";ctx.fillText("Paraná, Entre Ríos · Comprobante interno no fiscal",margen,y+34);
+  if (qr) {
+    const size = 150, qx = ancho - margen - size, qy = Math.max(y - 45, alto - size - 45);
+    ctx.fillStyle="#fff";ctx.fillRect(qx-8,qy-8,size+16,size+36);ctx.drawImage(qr,qx,qy,size,size);
+    ctx.textAlign="center";ctx.font="bold 13px Arial";ctx.fillStyle="#222";ctx.fillText("Seguinos en Instagram",qx+size/2,qy+size+22);
+  }
+  return new Promise(resolve=>canvas.toBlob(blob=>resolve({blob, linkRect:{left:margen,top:linkTop,right:linkRight,bottom:linkBottom},canvasWidth:ancho,canvasHeight:alto}),"image/jpeg",0.9));
 }
 
-function crearPdfDesdeJpeg(blob, linkRect) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("No se pudo preparar el PDF."));
-    reader.onload = () => {
+function crearPdfDesdeJpeg(ticketImage) {
+  return new Promise((resolve,reject)=>{
+    const blob=ticketImage.blob;
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error("No se pudo preparar el PDF."));
+    reader.onload=()=>{
       try {
-        const base64 = String(reader.result).split(",")[1];
-        const binary = atob(base64); const jpg = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) jpg[i] = binary.charCodeAt(i);
-        const image = new Image(); const url = URL.createObjectURL(blob);
-        image.onload = () => {
+        const base64=String(reader.result).split(",")[1]; const binary=atob(base64); const jpg=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++) jpg[i]=binary.charCodeAt(i);
+        const image=new Image(); const url=URL.createObjectURL(blob);
+        image.onload=()=>{
           URL.revokeObjectURL(url);
-          const pageW = 595.28, drawW = pageW - 40, scale = drawW / image.width;
-          const drawH = image.height * scale, pageH = drawH + 40;
-          const enc = new TextEncoder(), chunks = []; let offset = 0; const offsets = [];
-          const add = (v) => { const b = typeof v === "string" ? enc.encode(v) : v; chunks.push(b); offset += b.length; };
-          const rx1 = 20 + linkRect.x * scale, rx2 = 20 + (linkRect.x + linkRect.width) * scale;
-          const ry1 = pageH - (20 + (linkRect.y + linkRect.height) * scale), ry2 = pageH - (20 + linkRect.y * scale);
-          const objects = [
+          const pageW=595.28, drawW=pageW-40, scale=drawW/image.width, drawH=image.height*scale, pageH=Math.max(842,drawH+40);
+          const r=ticketImage.linkRect;
+          const rect=[20+r.left*scale, pageH-20-r.bottom*scale, 20+r.right*scale, pageH-20-r.top*scale];
+          const enc=new TextEncoder(), chunks=[];let offset=0;const offsets=[];
+          const add=v=>{const b=typeof v==="string"?enc.encode(v):v;chunks.push(b);offset+=b.length;};
+          add("%PDF-1.4\n%âãÏÓ\n");
+          const objects=[
             `1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`,
             `2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n`,
             `3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R] >>\nendobj\n`,
-            `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`,
+            `4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`
           ];
-          add("%PDF-1.4\n%âãÏÓ\n");
-          objects.forEach((o, i) => { offsets[i + 1] = offset; add(o); if (i === 3) { add(jpg); add("\nendstream\nendobj\n"); } });
-          const stream = `q\n${drawW} 0 0 ${drawH} 20 20 cm\n/Im0 Do\nQ\n`;
-          offsets[5] = offset; add(`5 0 obj\n<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream\nendobj\n`);
-          offsets[6] = offset; add(`6 0 obj\n<< /Type /Annot /Subtype /Link /Rect [${rx1} ${ry1} ${rx2} ${ry2}] /Border [0 0 0] /A << /S /URI /URI (https://candidos-desarrollo.vercel.app/) >> >>\nendobj\n`);
-          const xref = offset; add("xref\n0 7\n0000000000 65535 f \n");
-          for (let i = 1; i <= 6; i++) add(`${String(offsets[i]).padStart(10, "0")} 00000 n \n`);
+          objects.forEach((o,i)=>{offsets[i+1]=offset;add(o);if(i===3){add(jpg);add("\nendstream\nendobj\n");}});
+          const stream=`q\n${drawW} 0 0 ${drawH} 20 ${pageH-drawH-20} cm\n/Im0 Do\nQ\n`;
+          offsets[5]=offset;add(`5 0 obj\n<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream\nendobj\n`);
+          offsets[6]=offset;add(`6 0 obj\n<< /Type /Annot /Subtype /Link /Rect [${rect.join(" ")}] /Border [0 0 0] /A << /S /URI /URI (https://candidos-desarrollo.vercel.app/) >> >>\nendobj\n`);
+          const xref=offset;add("xref\n0 7\n0000000000 65535 f \n");for(let i=1;i<=6;i++)add(`${String(offsets[i]).padStart(10,"0")} 00000 n \n`);
           add(`trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
-          resolve(new Blob(chunks, { type: "application/pdf" }));
+          resolve(new Blob(chunks,{type:"application/pdf"}));
         };
-        image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("No se pudo leer la imagen del comprobante.")); };
-        image.src = url;
-      } catch (e) { reject(e); }
+        image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("No se pudo leer la imagen del comprobante."));};image.src=url;
+      }catch(e){reject(e);}
     };
     reader.readAsDataURL(blob);
   });
@@ -192,9 +167,9 @@ export default function Orders() {
     const relacion=await supabase.from("comprobantes_ventas").update({pedido_id:seleccionado.id}).eq("id",nuevo.id);
     const vincularPedido=await supabase.from("pedidos").update({cliente_id:clienteId}).eq("id",seleccionado.id);
     const ticket={numero:nuevo.numero,creado_en:nuevo.creado_en,cliente:cliente.nombre,telefono:cliente.telefono,items:itemsVenta,subtotal,descuento:descuentoAutomatico,total,forma_pago:formaPago,abonado:abonadoNum,saldo:Math.max(0,total-abonadoNum)};
-    const renderTicket=await crearImagenTicket(ticket);
-    const blob=renderTicket.blob;
-    const file=new File([blob],`Candido-comprobante-${nuevo.numero}.jpg`,{type:"image/jpeg"});
+    const ticketImage=await crearImagenTicket(ticket);
+    const blob=await crearPdfDesdeJpeg(ticketImage);
+    const file=new File([blob],`Candido-comprobante-${nuevo.numero}.pdf`,{type:"application/pdf"});
     setGuardando(false);
     if(relacion.error||vincularPedido.error)setAviso("El comprobante se emitió. No se pudo guardar toda la vinculación; revisá que estén aplicadas las migraciones 002 y 006.");
     else setAviso(`Comprobante ${nuevo.numero} emitido y vinculado al pedido y al cliente.`);
@@ -214,9 +189,8 @@ export default function Orders() {
     const its=itemsComprobantes.filter(i=>i.comprobante_id===c.id);
     const ticket={numero:String(c.numero).padStart(7,"0"),creado_en:c.creado_en,cliente:clienteNombre,telefono,items:its.map(i=>({nombre:i.producto,formato:i.formato,cantidad:Number(i.cantidad),precio_unitario:Number(i.precio_unitario)})),subtotal:Number(c.subtotal),descuento:Number(c.descuento),total:Number(c.total),forma_pago:c.forma_pago,abonado:Number(c.abonado),saldo:Number(c.saldo)};
     try {
-      const renderTicket=await crearImagenTicket(ticket);
-      const jpg=renderTicket.blob;
-      const blob=formato==="pdf"?await crearPdfDesdeJpeg(jpg,renderTicket.linkRect):jpg;
+      const ticketImage=await crearImagenTicket(ticket);
+      const blob=formato==="pdf"?await crearPdfDesdeJpeg(ticketImage):ticketImage.blob;
       const ext=formato==="pdf"?"pdf":"jpg"; const mime=formato==="pdf"?"application/pdf":"image/jpeg";
       const file=new File([blob],`Candido-comprobante-${ticket.numero}.${ext}`,{type:mime});
       if(navigator.share&&navigator.canShare?.({files:[file]})){
