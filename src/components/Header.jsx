@@ -50,7 +50,11 @@ function Header() {
             </button>
           </form>
 
-          <Link to="/carrito" className="header-carrito">
+          <Link to="/admin/login" className="header-admin-link" aria-label="Ingresar al administrador">
+            Ingresar
+          </Link>
+
+          <Link to="/carrito" className="header-carrito" aria-label="Ver pedido">
             <FaCartShopping />
             {cantidad > 0 && <span className="header-carrito-badge">{cantidad}</span>}
           </Link>

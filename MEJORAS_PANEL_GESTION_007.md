@@ -26,3 +26,12 @@ Ejecutar `supabase/migrations/202612280007_inventario_y_movimientos.sql` en Supa
 
 ## Importante sobre las unidades
 El stock se lleva por presentación comercial: por ejemplo, Producto X + Caja es distinto de Producto X + Cartón. El descuento automático exige que producto y presentación coincidan con los registrados en inventario. No se convierten unidades ni se deducen equivalencias automáticamente.
+
+## Actualización técnica acumulada (migraciones 008 y 009)
+
+- La migración `202612280008_ajustes_comprobantes_inventario.sql` admite `Foto`, `PDF` y `WhatsApp` como medios de envío; sincroniza la secuencia con el mayor comprobante ya emitido; agrega operaciones seguras para editar/anular compras mediante movimientos compensatorios; y habilita la baja administrativa de movimientos bajo RLS.
+- La migración `202612280009_archivar_clientes.sql` agrega el campo `archivado`. El botón de la lista pasa a archivar clientes en lugar de borrarlos, preservando comprobantes y ventas históricas.
+- El formulario de inventario consulta el catálogo compartido de Google Sheets, sugiere coincidencias y permite elegir presentaciones con precios de venta como referencia. El costo real de compra sigue siendo ingresado manualmente.
+- La edición de compras no modifica el movimiento original: anula el efecto de stock y registra una nueva compra en una sola función SQL.
+
+**Importante:** ejecutar las migraciones 008 y 009 después de 001–007. No se debe desplegar el frontend nuevo antes de aplicar ambas migraciones. La compilación aún requiere validación; el entorno local no tiene Vite disponible y `npm ci` no terminó dentro del tiempo de ejecución disponible.

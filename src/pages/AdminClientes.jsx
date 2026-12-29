@@ -24,6 +24,7 @@ function AdminClientes() {
     const { data: dataClientes } = await supabase
       .from("clientes")
       .select("*")
+      .eq("archivado", false)
       .order("nombre", { ascending: true });
 
     const { data: dataVentas } = await supabase
@@ -40,18 +41,9 @@ function AdminClientes() {
   }, []);
 
   async function eliminarCliente(c) {
-    const comprobantes = await supabase.from("comprobantes_ventas").select("id").eq("cliente_id", c.id);
-    if (comprobantes.error) { window.alert(comprobantes.error.message); return; }
-    const cantidad = comprobantes.data?.length || 0;
-    if (!window.confirm(`¿Eliminar a ${c.nombre}? También se eliminarán ${cantidad} comprobante(s) y sus registros históricos de venta. Los pedidos web asociados quedarán sin cliente vinculado. Esta acción no se puede deshacer.`)) return;
-    if (cantidad) {
-      const { error } = await supabase.from("comprobantes_ventas").delete().eq("cliente_id", c.id);
-      if (error) { window.alert(`No se pudieron eliminar sus comprobantes: ${error.message}`); return; }
-    }
-    const { error: ventasError } = await supabase.from("ventas_clientes").delete().eq("cliente_id", c.id);
-    if (ventasError) { window.alert(ventasError.message); return; }
-    const { error: clienteError } = await supabase.from("clientes").delete().eq("id", c.id);
-    if (clienteError) { window.alert(clienteError.message); return; }
+    if (!window.confirm(`¿Archivar a ${c.nombre}? Dejará de aparecer en la lista activa, pero se conservarán sus comprobantes, ventas y pedidos.`)) return;
+    const { error } = await supabase.from("clientes").update({ archivado: true }).eq("id", c.id);
+    if (error) { window.alert(error.message); return; }
     cargar();
   }
 
@@ -163,7 +155,7 @@ function AdminClientes() {
                 <div><strong>{c.nombre}</strong>{c.direccion && <p>{c.direccion}</p>}{c.telefono && <p>{c.telefono}</p>}</div>
                 <strong className="admin-cliente-total">${totalDe(c.id).toLocaleString("es-AR")}</strong>
               </Link>
-              <button type="button" className="admin-cliente-delete" onClick={() => eliminarCliente(c)}>Eliminar</button>
+              <button type="button" className="admin-cliente-delete" onClick={() => eliminarCliente(c)}>Archivar</button>
             </article>
           ))}
         </div>
