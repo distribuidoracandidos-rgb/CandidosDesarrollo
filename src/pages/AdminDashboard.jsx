@@ -54,6 +54,11 @@ export default function AdminDashboard() {
   const ventasSemana = ventas.filter(v => new Date(v.creado_en) >= inicioSemana);
   const ventasMes = ventas.filter(v => new Date(v.creado_en) >= inicioMes && new Date(v.creado_en) < finMes);
   const totalMes = total(ventasMes);
+  // Estimación indicada por Candido's: la ganancia bruta equivale al 30% del precio de venta.
+  const margenEstimado = 0.30;
+  const gananciaEstimadaMes = totalMes * margenEstimado;
+  const costoEstimadoMes = totalMes - gananciaEstimadaMes;
+  const roiEstimadoMes = costoEstimadoMes > 0 ? (gananciaEstimadaMes / costoEstimadoMes) * 100 : 0;
   const cobradoMes = ventasMes.reduce((s,v)=>s+Number(v.abonado||0),0);
   const pendienteMes = ventasMes.reduce((s,v)=>s+Math.max(0,Number(v.total||0)-Number(v.abonado||0)),0);
   const mesAnteriorInicio = new Date(anioSel, mesSel - 2, 1);
@@ -84,7 +89,7 @@ export default function AdminDashboard() {
   const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(inicioMes);
   function exportarExcel() {
     const tasaProyeccion=variacion===null?0:Math.max(-0.5,Math.min(0.5,variacion));
-    const filas = [["Mes","Ventas registradas","Comprobantes","Dinero cobrado","Pendiente de cobro","Variación vs mes anterior","Proyección próximo mes","Proyección +2 meses","Proyección +3 meses","Tipo de dato"], [nombreMes,totalMes,ventasMes.length,cobradoMes,pendienteMes,variacion===null?"Sin base":`${(variacion*100).toFixed(1)}%`,proyeccion,proyeccion*(1+tasaProyeccion),proyeccion*Math.pow(1+tasaProyeccion,2),"Estimaciones, no ventas reales"]];
+    const filas = [["Mes","Ventas registradas","Comprobantes","Ganancia estimada (30% de ventas)","Costo estimado","ROI estimado","Dinero cobrado","Pendiente de cobro","Variación vs mes anterior","Proyección próximo mes","Proyección +2 meses","Proyección +3 meses","Tipo de dato"], [nombreMes,totalMes,ventasMes.length,gananciaEstimadaMes,costoEstimadoMes,`${roiEstimadoMes.toFixed(1)}%`,cobradoMes,pendienteMes,variacion===null?"Sin base":`${(variacion*100).toFixed(1)}%`,proyeccion,proyeccion*(1+tasaProyeccion),proyeccion*Math.pow(1+tasaProyeccion,2),"Estimaciones, no ventas reales"]];
     filas.push([], ["Comprobante","Fecha","Cliente ID","Total","Cobrado","Saldo","Forma de pago"]);
     ventasMes.forEach(v=>filas.push([v.numero,new Date(v.creado_en).toLocaleDateString("es-AR"),v.cliente_id||"",Number(v.total||0),Number(v.abonado||0),Math.max(0,Number(v.total||0)-Number(v.abonado||0)),v.forma_pago||""]));
     filas.push([], ["Recomendaciones"], ...recomendaciones.map(r=>[r]));
@@ -145,6 +150,9 @@ export default function AdminDashboard() {
           <article className="admin-kpi"><div className="admin-kpi-top"><span>Registrado esta semana</span><i>▥</i></div><strong>{pesos(total(ventasSemana))}</strong><small>{ventasSemana.length} operaciones registradas desde el lunes</small></article>
           <article className="admin-kpi"><div className="admin-kpi-top"><span>Dinero cobrado</span><i>✓</i></div><strong>{pesos(cobradoTotal)}</strong><small>Importe efectivamente recibido</small></article>
           <article className="admin-kpi"><div className="admin-kpi-top"><span>Pendiente de cobro</span><i>◷</i></div><strong>{pesos(pendienteTotal)}</strong><small>Saldo que todavía falta ingresar</small></article>
+          <article className="admin-kpi admin-kpi-profit"><div className="admin-kpi-top"><span>Ganancia estimada (30%)</span><i>＋</i></div><strong>{pesos(gananciaEstimadaMes)}</strong><small>Sobre las ventas del período seleccionado</small></article>
+          <article className="admin-kpi admin-kpi-roi"><div className="admin-kpi-top"><span>ROI estimado</span><i>％</i></div><strong>{roiEstimadoMes.toLocaleString("es-AR",{maximumFractionDigits:1})}%</strong><small>Ganancia estimada ÷ costo estimado ({pesos(costoEstimadoMes)})</small></article>
+          <article className="admin-kpi admin-kpi-roas"><div className="admin-kpi-top"><span>ROAS · Meta Ads</span><i>◎</i></div><strong>Sin conectar</strong><small>Requiere vincular la cuenta publicitaria y atribuir ventas a anuncios.</small></article>
         </div>}
       </section>
 

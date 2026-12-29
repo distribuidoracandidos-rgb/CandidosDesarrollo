@@ -13,3 +13,13 @@
 .receipts-card{border-left:3px solid #c49a20}
 .inventory-card{border-left:3px solid #6f8069}
 @media(max-width:700px){.admin-management-grid{grid-template-columns:1fr}.admin-management-card{min-height:130px}}
+
+/* Indicadores estimados de rentabilidad y ROAS */
+.admin-kpi-grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.admin-kpi-profit{border-color:#65764e;background:#30372b}
+.admin-kpi-profit .admin-kpi-top i,.admin-kpi-profit>strong{color:#c4d69b}
+.admin-kpi-roi{border-color:#75602e;background:#383326}
+.admin-kpi-roi .admin-kpi-top i,.admin-kpi-roi>strong{color:#f3d16f}
+.admin-kpi-roas{border-style:dashed;border-color:#69685d;background:#2b2c27}
+.admin-kpi-roas>strong{font-size:19px;color:#c5c2b8}
+.admin-kpi-roas small{line-height:1.5}

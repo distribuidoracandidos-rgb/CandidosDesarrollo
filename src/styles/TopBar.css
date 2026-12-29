@@ -1,11 +1,9 @@
 .topbar {
   background: var(--amarillo, #f4b400);
   color: #111;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: center;
-  position: relative;
-  min-height: 42px;
   gap: 12px;
   padding: 9px 24px;
   font-size: 0.78rem;
@@ -45,8 +43,6 @@
 
 .topbar-accesos-izq {
   justify-content: flex-start;
-  position: absolute;
-  left: 24px;
 }
 
 .topbar-accesos:not(.topbar-accesos-izq) {
@@ -71,18 +67,14 @@
 
 @media (max-width: 760px) {
   .topbar {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    grid-template-columns: 1fr;
+    justify-items: center;
     text-align: center;
-    row-gap: 7px;
-    padding: 9px 12px;
+    row-gap: 6px;
   }
 
   .topbar-info-secundaria {
-    display: flex;
-    justify-content: center;
-    width: 100%;
+    display: none;
   }
 
   .topbar-separador {
@@ -90,7 +82,6 @@
   }
 
   .topbar-accesos-izq {
-    position: static;
     order: 2;
   }
 
