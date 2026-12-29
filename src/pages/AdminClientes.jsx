@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../services/supabaseClient";
 import AdminHeader from "../components/AdminHeader";
+import { movimientosDeCuenta, saldoDe } from "../services/cuentas";
 import "../styles/Admin.css";
+import "../styles/Saldos.css";
 
 function AdminClientes() {
   const [clientes, setClientes] = useState([]);
@@ -29,10 +31,13 @@ function AdminClientes() {
 
     const { data: dataVentas } = await supabase
       .from("ventas_clientes")
-      .select("cliente_id, monto");
+      .select("cliente_id, monto, fecha");
+    const { data: dataComprobantes, error: errorSaldos } = await supabase
+      .from("comprobantes_ventas")
+      .select("cliente_id, total, abonado, creado_en");
 
     setClientes(dataClientes || []);
-    setVentas(dataVentas || []);
+    setVentas(errorSaldos ? null : movimientosDeCuenta(dataComprobantes || [], dataVentas || []));
     setCargando(false);
   }
 
@@ -47,10 +52,15 @@ function AdminClientes() {
     cargar();
   }
 
-  function totalDe(clienteId) {
-    return ventas
-      .filter((v) => v.cliente_id === clienteId)
-      .reduce((acc, v) => acc + Number(v.monto), 0);
+  function estadoDe(clienteId) {
+    if (!ventas) return <span className="saldo-error">Saldo no disponible</span>;
+    const saldo = saldoDe(ventas.filter((v) => v.cliente === clienteId));
+    return (
+      <span className={saldo > 0 ? "saldo debe" : "saldo al-dia"}>
+        <strong>${saldo.toLocaleString("es-AR")}</strong>
+        <small>{saldo > 0 ? "Debe" : "Al día"}</small>
+      </span>
+    );
   }
 
   async function handleAgregar(e) {
@@ -153,7 +163,7 @@ function AdminClientes() {
             <article key={c.id} className="admin-cliente-card admin-cliente-card-wrap">
               <Link to={`/admin/clientes/${c.id}`} className="admin-cliente-card-link">
                 <div><strong>{c.nombre}</strong>{c.direccion && <p>{c.direccion}</p>}{c.telefono && <p>{c.telefono}</p>}</div>
-                <strong className="admin-cliente-total">${totalDe(c.id).toLocaleString("es-AR")}</strong>
+                {estadoDe(c.id)}
               </Link>
               <button type="button" className="admin-cliente-delete" onClick={() => eliminarCliente(c)}>Archivar</button>
             </article>

@@ -1,0 +1,16 @@
+.saldo { display: flex; flex-direction: column; align-items: flex-end; }
+.saldo.debe { color: #ff5a5f; }
+.saldo.al-dia { color: #3ddc84; }
+.saldo strong { font-size: 1.15rem; color: inherit; }
+.saldo-error { color: #999; font-size: .8rem; }
+.cuenta-meses { margin: 18px 0; padding: 18px; border: 1px solid #5a594f; border-radius: 12px; }
+.mes-fila { display: grid; grid-template-columns: 70px 1fr 130px; align-items: center; gap: 10px; margin: 8px 0; }
+.mes-fila i { height: 10px; background: #f4b400; border-radius: 5px; }
+.mes-fila b { text-align: right; }
+.admin-clientes-lista .admin-cliente-card-link { display: flex; justify-content: space-between; gap: 14px; min-width: 0; width: 100%; }
+.admin-clientes-lista .admin-cliente-card-link > div { min-width: 0; }
+.admin-clientes-lista .admin-cliente-card-link > div strong, .admin-clientes-lista .admin-cliente-card-link p, .cuenta-meses h3 { color: #f2f0e8; }
+.admin-clientes-lista .saldo { flex: none; }
+@media (min-width: 700px) { .admin-clientes-lista { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+@media (max-width: 500px) { .mes-fila { grid-template-columns: 60px 1fr 105px; font-size: .8rem; } }
+.admin-clientes-lista .admin-cliente-card-link > div strong { white-space: normal; }

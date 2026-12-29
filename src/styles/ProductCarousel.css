@@ -1,0 +1,6 @@
+.carrusel-auto { display: flex; overflow-x: auto; scrollbar-width: none; padding: 4px 0 12px; }
+.carrusel-auto::-webkit-scrollbar { display: none; }
+.carrusel-tanda { display: flex; flex: none; }
+.carrusel-tanda > div { width: 280px; margin-right: 20px; display: flex; }
+.carrusel-tanda > div > * { width: 100%; }
+@media (max-width: 760px) { .carrusel-tanda > div { width: 190px; margin-right: 12px; } }

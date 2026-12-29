@@ -3,7 +3,9 @@ import { useParams } from "react-router-dom";
 import { supabase } from "../services/supabaseClient";
 import { useProducts } from "../context/ProductsContext";
 import AdminHeader from "../components/AdminHeader";
+import { movimientosDeCuenta, porMes } from "../services/cuentas";
 import "../styles/Admin.css";
+import "../styles/Saldos.css";
 
 const pesos = (valor) => `$ ${Number(valor || 0).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fechaLarga = (valor) => new Date(valor).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" });
@@ -77,6 +79,12 @@ function AdminClienteDetalle() {
   const totalHistorico = ventas.reduce((s, v) => s + Number(v.total), 0) + ventasAntiguas.reduce((s, v) => s + Number(v.monto), 0);
   const totalCobrado = ventas.reduce((s, v) => s + Number(v.abonado || 0), 0);
   const totalPendiente = ventas.reduce((s, v) => s + Math.max(0, Number(v.total || 0) - Number(v.abonado || 0)), 0) + ventasAntiguas.reduce((s, v) => s + Number(v.monto || 0), 0);
+
+  const meses = porMes(movimientosDeCuenta(ventas, ventasAntiguas));
+  const ahora = new Date();
+  const mesActual = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, "0")}`;
+  const compradoMes = meses.find(([m]) => m === mesActual)?.[1] || 0;
+  const maximoMes = Math.max(1, ...meses.map(([, t]) => t));
 
   function agregarAlCarrito(item) {
     if (!item.nombre.trim() || !(item.cantidad > 0) || !(item.precio_unitario >= 0)) return;
@@ -243,6 +251,18 @@ function AdminClienteDetalle() {
       </div>
       {editandoCliente && <form className="admin-cliente-edit-form" onSubmit={guardarDatosCliente}><label>Nombre<input value={datosEdicion.nombre} onChange={e=>setDatosEdicion({...datosEdicion,nombre:e.target.value})} required /></label><label>Teléfono<input value={datosEdicion.telefono} onChange={e=>setDatosEdicion({...datosEdicion,telefono:e.target.value})} /></label><label>Dirección<input value={datosEdicion.direccion} onChange={e=>setDatosEdicion({...datosEdicion,direccion:e.target.value})} /></label><label>Notas<textarea value={datosEdicion.notas} onChange={e=>setDatosEdicion({...datosEdicion,notas:e.target.value})} /></label><button type="submit">Guardar datos</button></form>}
       <section className="admin-cliente-metricas"><article><span>Total registrado</span><strong>{pesos(totalHistorico)}</strong></article><article><span>Dinero cobrado</span><strong className="cobrado">{pesos(totalCobrado)}</strong></article><article><span>Pendiente de cobro</span><strong className="pendiente">{pesos(totalPendiente)}</strong></article></section>
+        <section className="cuenta-meses">
+          <h3>Compras por mes</h3>
+          <p>Este mes: <strong>{pesos(compradoMes)}</strong> · Meses anteriores: <strong>{pesos(totalHistorico - compradoMes)}</strong></p>
+          {meses.length === 0 && <p>Todavía no hay ventas registradas.</p>}
+          {meses.map(([mes, total]) => (
+            <div key={mes} className="mes-fila">
+              <span>{mes.slice(5)}/{mes.slice(0, 4)}</span>
+              <i style={{ width: `${(total / maximoMes) * 100}%` }} />
+              <b>{pesos(total)}</b>
+            </div>
+          ))}
+        </section>
       {error && <p className="admin-alerta" role="alert">{error}</p>}
       <button className="admin-boton-primario" onClick={() => { setMostrarForm(!mostrarForm); setError(""); }}>{mostrarForm ? "Cancelar" : "+ Nueva venta"}</button>
 
