@@ -63,7 +63,7 @@ function Newsletter() {
 
         <a
           className="newsletter-canal"
-          href="https://wa.me/5493434162242?text=Hola%2C%20quiero%20unirme%20al%20canal%20de%20novedades%20de%20Candido's"
+          href="https://chat.whatsapp.com/LILels3923uCH4UYlcbI3j"
           target="_blank"
           rel="noopener noreferrer"
         >
