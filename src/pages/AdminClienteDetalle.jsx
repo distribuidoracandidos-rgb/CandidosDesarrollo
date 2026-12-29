@@ -156,10 +156,78 @@ function AdminClienteDetalle() {
   }
 
   function imprimir() { window.print(); }
-  function compartirWhatsApp() {
+
+  async function crearImagenComprobante() {
+    const ticket = document.getElementById("ticket-venta");
+    if (!ticket) throw new Error("No se encontró el comprobante para generar la imagen.");
+    await document.fonts?.ready;
+    const clone = ticket.cloneNode(true);
+    const rect = ticket.getBoundingClientRect();
+    const width = Math.ceil(Math.max(ticket.scrollWidth, rect.width));
+    const height = Math.ceil(ticket.scrollHeight);
+    const css = Array.from(document.styleSheets).map((sheet) => {
+      try { return Array.from(sheet.cssRules).map((rule) => rule.cssText).join("\n"); }
+      catch { return ""; }
+    }).join("\n");
+    const images = Array.from(clone.querySelectorAll("img"));
+    for (let i = 0; i < images.length; i += 1) {
+      const original = ticket.querySelectorAll("img")[i];
+      try {
+        const response = await fetch(original.currentSrc || original.src);
+        const blob = await response.blob();
+        images[i].src = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(blob);
+        });
+      } catch { /* Si una imagen no se puede incrustar, se conserva su ruta original. */ }
+    }
+    clone.style.width = `${width}px`;
+    clone.style.maxWidth = "none";
+    clone.style.margin = "0";
+    clone.style.boxShadow = "none";
+    const markup = new XMLSerializer().serializeToString(clone);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${markup}</div></foreignObject></svg>`;
+    const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    try {
+      const image = new Image();
+      image.src = url;
+      await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+      const scale = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      const context = canvas.getContext("2d");
+      context.scale(scale, scale);
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, width, height);
+      context.drawImage(image, 0, 0, width, height);
+      return await new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("No se pudo crear la imagen.")), "image/png"));
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  async function compartirWhatsApp() {
     if (!comprobante) return;
-    const texto = `Comprobante ${comprobante.numero} - Candido's\nCliente: ${comprobante.cliente}\nTotal: ${pesos(comprobante.total)}\nAbonado: ${pesos(comprobante.abonado)}\nSaldo: ${pesos(comprobante.saldo)}`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+    setError("");
+    try {
+      const blob = await crearImagenComprobante();
+      const archivo = new File([blob], `Candido-comprobante-${comprobante.numero}.png`, { type: "image/png" });
+      if (navigator.canShare?.({ files: [archivo] }) && navigator.share) {
+        await navigator.share({ files: [archivo], title: `Comprobante ${comprobante.numero}`, text: "Comprobante de venta de Candido's" });
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = archivo.name;
+      link.click();
+      URL.revokeObjectURL(url);
+      window.open(`https://wa.me/?text=${encodeURIComponent("Te comparto el comprobante de venta de Candido's. Adjuntá la imagen descargada para enviarlo.")}`, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      setError(`No se pudo preparar la imagen del comprobante: ${e.message || "error desconocido"}`);
+    }
   }
 
   if (cargando) return <div className="admin-page admin-cliente-detalle-page"><AdminHeader titulo="Cliente" mostrarVolver /><main className="admin-cliente-detalle-content"><p className="admin-vacio">Cargando...</p></main></div>;
@@ -203,12 +271,12 @@ function AdminClienteDetalle() {
       <div className="admin-ventas-lista">
         <h3 className="admin-lista-titulo">Comprobantes de venta</h3>
         {ventas.length === 0 && ventasAntiguas.length === 0 && <p className="admin-vacio">Todavía no hay ventas registradas.</p>}
-        {ventas.map((v) => <div className="admin-comprobante-row" key={v.id}><button type="button" className="admin-comprobante-lista" onClick={() => abrirComprobante(v)}><span><strong>Comprobante {v.numero}</strong><small>{fechaLarga(v.creado_en)} · {(v.comprobantes_ventas_items || []).length} producto(s) · <em className={`estado-cobro ${Number(v.abonado||0) >= Number(v.total||0) ? "cobrado" : Number(v.abonado||0)>0 ? "parcial" : "pendiente"}`}>{Number(v.abonado||0) >= Number(v.total||0) ? "Cobrado" : Number(v.abonado||0)>0 ? "Parcialmente cobrado" : "Pendiente de cobro"}</em></small></span><strong>{pesos(v.total)}</strong></button><div className="admin-comprobante-actions"><button type="button" className="admin-cobrar" onClick={()=>registrarCobro(v)}>Registrar cobro</button><button type="button" className="admin-eliminar" onClick={async()=>{if(!window.confirm(`¿Eliminar el comprobante ${v.numero}? Esta acción no se puede deshacer.`))return;const {error:delError}=await supabase.from("comprobantes_ventas").delete().eq("id",v.id);if(delError){setError(`No se pudo eliminar: ${delError.message}`);return;}await cargar();}}>Eliminar</button></div></div>)}
+        {ventas.map((v) => <div className="admin-comprobante-row" key={v.id}><button type="button" className="admin-comprobante-lista" onClick={() => abrirComprobante(v)}><span><strong>Comprobante {v.numero}</strong><small>{fechaLarga(v.creado_en)} · {(v.comprobantes_ventas_items || []).length} producto(s) · <em className={`estado-cobro ${Number(v.abonado||0) >= Number(v.total||0) ? "cobrado" : Number(v.abonado||0)>0 ? "parcial" : "pendiente"}`}>{Number(v.abonado||0) >= Number(v.total||0) ? "Cobrado" : Number(v.abonado||0)>0 ? "Parcialmente cobrado" : "Pendiente de cobro"}</em></small></span><strong>{pesos(v.total)}</strong></button><div className="admin-comprobante-actions"><button type="button" className="admin-cobrar" onClick={()=>registrarCobro(v)}>Registrar cobro</button><button type="button" className="admin-eliminar" onClick={async()=>{if(!window.confirm(`¿Eliminar el comprobante ${v.numero}? Esta acción no se puede deshacer.`))return;const {error:delError}=await supabase.rpc("eliminar_comprobante_venta",{p_comprobante_id:v.id});if(delError){setError(`No se pudo eliminar: ${delError.message}`);return;}await cargar();}}>Eliminar</button></div></div>)}
         {ventasAntiguas.length > 0 && <div className="admin-ventas-antiguas"><strong>Registros anteriores (sin comprobante)</strong>{ventasAntiguas.map((v) => <div className="admin-venta-item" key={`old-${v.id}`}><div><strong>{v.producto}</strong> × {v.cantidad}<p className="admin-venta-fecha">{v.fecha ? fechaLarga(v.fecha) : "Fecha no disponible"} · Pendiente de cobro</p></div><strong>{pesos(v.monto)}</strong><button type="button" className="admin-eliminar" onClick={async()=>{if(!window.confirm("¿Eliminar este registro anterior?"))return;const {error:delError}=await supabase.from("ventas_clientes").delete().eq("id",v.id);if(delError){setError(delError.message);return;}await cargar();}}>Eliminar</button></div>)}</div>}
       </div>
 
       </main>
-      {comprobante && <div className="admin-ticket-overlay" role="dialog" aria-modal="true" aria-label="Comprobante de venta"><div className="admin-ticket-acciones"><button type="button" onClick={imprimir}>Imprimir / Guardar PDF</button><button type="button" onClick={compartirWhatsApp}>Compartir por WhatsApp</button><button type="button" onClick={() => { setComprobante(null); }}>Cerrar</button></div><article className="admin-ticket" id="ticket-venta"><header className="admin-ticket-header"><img src="/candido-logo.jpg" alt="Logo Candido's" /><div><h1>CANDIDO'S</h1><p>DISTRIBUIDORA MAYORISTA</p><b>Acompañamos el crecimiento de tu negocio.</b><small>Comprobante interno de venta</small></div></header><hr /><div className="admin-ticket-datos"><span>Comprobante <strong>N° {comprobante.numero}</strong></span><span>Fecha: {fechaLarga(comprobante.creado_en)}</span><span>Cliente: {comprobante.cliente}</span>{comprobante.telefono && <span>Teléfono: {comprobante.telefono}</span>}</div><table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>{comprobante.productos.map((item, i) => <tr key={`${item.nombre}-${i}`}><td>{item.nombre}<small>{item.formato}</small></td><td>{item.cantidad}</td><td>{pesos(item.precio_unitario)}</td><td>{pesos(item.cantidad * item.precio_unitario)}</td></tr>)}</tbody></table><div className="admin-ticket-totales"><p><span>Subtotal</span><strong>{pesos(comprobante.subtotal)}</strong></p><p><span>Descuento</span><strong>{pesos(comprobante.descuento)}</strong></p><p className="final"><span>TOTAL</span><strong>{pesos(comprobante.total)}</strong></p><p><span>Forma de pago</span><strong>{comprobante.forma_pago}</strong></p><p><span>Abonado</span><strong>{pesos(comprobante.abonado)}</strong></p><p><span>Saldo pendiente</span><strong>{pesos(comprobante.saldo)}</strong></p></div>{comprobante.notas && <p className="admin-ticket-notas">Observaciones: {comprobante.notas}</p>}<footer className="admin-ticket-footer"><div className="admin-ticket-footer-copy"><strong>¡Gracias por confiar en Candido's!</strong><p>Visitá nuestra página web:</p><a href="https://candidos-desarrollo.vercel.app/" target="_blank" rel="noopener noreferrer">https://candidos-desarrollo.vercel.app/</a><small>Paraná, Entre Ríos · Comprobante interno. No válido como factura.</small></div><div className="admin-ticket-qr"><img src="/instagram-qr.jpg" alt="Código QR para visitar el Instagram de Candido's"/><strong>Seguinos en Instagram</strong></div></footer></article></div>}
+      {comprobante && <div className="admin-ticket-overlay" role="dialog" aria-modal="true" aria-label="Comprobante de venta"><div className="admin-ticket-acciones"><button type="button" onClick={imprimir}>Imprimir / Guardar PDF</button><button type="button" onClick={compartirWhatsApp}>Compartir foto por WhatsApp</button><button type="button" onClick={() => { setComprobante(null); }}>Cerrar</button></div><article className="admin-ticket" id="ticket-venta"><header className="admin-ticket-header"><img src="/candido-logo.jpg" alt="Logo Candido's" /><div><h1>CANDIDO'S</h1><p>DISTRIBUIDORA MAYORISTA</p><b>Acompañamos el crecimiento de tu negocio.</b><small>Comprobante interno de venta</small></div></header><hr /><div className="admin-ticket-datos"><span>Comprobante <strong>N° {comprobante.numero}</strong></span><span>Fecha: {fechaLarga(comprobante.creado_en)}</span><span>Cliente: {comprobante.cliente}</span>{comprobante.telefono && <span>Teléfono: {comprobante.telefono}</span>}</div><table><thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Subtotal</th></tr></thead><tbody>{comprobante.productos.map((item, i) => <tr key={`${item.nombre}-${i}`}><td>{item.nombre}<small>{item.formato}</small></td><td>{item.cantidad}</td><td>{pesos(item.precio_unitario)}</td><td>{pesos(item.cantidad * item.precio_unitario)}</td></tr>)}</tbody></table><div className="admin-ticket-totales"><p><span>Subtotal</span><strong>{pesos(comprobante.subtotal)}</strong></p><p><span>Descuento</span><strong>{pesos(comprobante.descuento)}</strong></p><p className="final"><span>TOTAL</span><strong>{pesos(comprobante.total)}</strong></p><p><span>Forma de pago</span><strong>{comprobante.forma_pago}</strong></p><p><span>Abonado</span><strong>{pesos(comprobante.abonado)}</strong></p><p><span>Saldo pendiente</span><strong>{pesos(comprobante.saldo)}</strong></p></div>{comprobante.notas && <p className="admin-ticket-notas">Observaciones: {comprobante.notas}</p>}<footer className="admin-ticket-footer"><div className="admin-ticket-footer-copy"><strong>¡Gracias por confiar en Candido's!</strong><p>Visitá nuestra página web:</p><a href="https://candidos-desarrollo.vercel.app/" target="_blank" rel="noopener noreferrer">https://candidos-desarrollo.vercel.app/</a><small>Paraná, Entre Ríos · Comprobante interno. No válido como factura.</small></div><div className="admin-ticket-qr"><img src="/instagram-qr.jpg" alt="Código QR para visitar el Instagram de Candido's"/><strong>Seguinos en Instagram</strong></div></footer></article></div>}
     </div>
   );
 }
