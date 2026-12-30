@@ -165,7 +165,7 @@ function ProductCard({ producto }) {
               <div className="ficha-envio">
                 Envío gratis en Paraná, lun a vie de 9 a 16 hs
                 <br />
-                Transferencia, o efectivo con 10% de descuento
+                Transferencia, o descuentos en compras mayoristas en efectivo
               </div>
               <a
                 className="ficha-whatsapp"

@@ -12,7 +12,7 @@ const SLIDES = [
   },
   {
     etiqueta: "Beneficio exclusivo",
-    titulo: "Descuentos especiales pagando en efectivo",
+    titulo: "Descuentos especiales en compras mayoristas",
     texto: "Consultá por promociones vigentes para comercios adheridos a nuestra red.",
   },
   {

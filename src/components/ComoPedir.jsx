@@ -10,7 +10,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 const PASOS = [
   ["Armá tu carrito", "Sumá cajas, packs o unidades."],
   ["Mandalo por WhatsApp", "Revisás el pedido y lo enviás."],
-  ["Pagá tu cuenta", "Transferencia, o efectivo con 10% de descuento."],
+  ["Pagá tu cuenta", "Transferencia, o efectivo."],
   ["¡Llegó tu pedido!", "Hasta 3 días en Paraná y alrededores."],
 ];
 
