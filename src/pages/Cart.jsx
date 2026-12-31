@@ -11,7 +11,7 @@ function Cart() {
   const { cart, total, increase, decrease, removeFromCart } = useCart();
   const [enviando, setEnviando] = useState(false);
 
-  const descuento = pago === "Efectivo" ? Math.round(total * 0.1) : 0;
+  const descuento = 0;
   const totalFinal = total - descuento;
 
   async function enviarWhatsapp() {
@@ -58,7 +58,6 @@ function Cart() {
 
     mensaje += `%0ATotal: $${totalFinal.toLocaleString("es-AR")}`;
     mensaje += `%0AForma de pago: ${pago}`;
-    if (descuento) mensaje += ` (10%25 de descuento sobre $${total.toLocaleString("es-AR")})`;
     mensaje += "%0A%0AGracias.";
 
     if (typeof window.fbq === "function") {
@@ -153,14 +152,9 @@ function Cart() {
           {["Efectivo", "Transferencia"].map((p) => (
             <label key={p}>
               <input type="radio" name="pago" checked={pago === p} onChange={() => setPago(p)} />
-              {p === "Efectivo" ? "Efectivo (10% de descuento)" : p}
+              {p}
             </label>
           ))}
-          {descuento > 0 && (
-            <small>
-              ${total.toLocaleString("es-AR")} − ${descuento.toLocaleString("es-AR")} = ${totalFinal.toLocaleString("es-AR")}
-            </small>
-          )}
         </fieldset>
         <div className="carrito-total">
           <span>Total</span>

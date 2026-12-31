@@ -10,6 +10,7 @@ const inicioDia = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.
 
 export default function AdminDashboard() {
   const [ventas, setVentas] = useState([]);
+  const [costos, setCostos] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [items, setItems] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -22,8 +23,9 @@ export default function AdminDashboard() {
     async function cargar() {
       setCargando(true);
       setError("");
+      supabase.from("costos_productos").select("producto,formato,costo").then(({ data }) => setCostos(data || []));
       const [v, p, i] = await Promise.all([
-        supabase.from("comprobantes_ventas").select("id,total,abonado,saldo,creado_en,cliente_id,numero,comprobantes_ventas_items(producto,cantidad,subtotal)").order("creado_en", { ascending: false }),
+        supabase.from("comprobantes_ventas").select("id,total,subtotal,abonado,saldo,creado_en,cliente_id,numero,comprobantes_ventas_items(producto,formato,cantidad,subtotal)").order("creado_en", { ascending: false }),
         supabase.from("pedidos").select("id,creado_en,total,estado").order("creado_en", { ascending: false }),
         supabase.from("comprobantes_ventas_items").select("producto,cantidad,subtotal")
       ]);
@@ -64,10 +66,23 @@ export default function AdminDashboard() {
   const porcentajeCobro = totalMes > 0 ? cobradoMes / totalMes : 0;
   // Estimación comercial: el usuario indicó un margen del 30% sobre el precio de venta.
   // ROI = ganancia estimada / costo estimado. No representa utilidad neta.
-  const margenEstimado = 0.30;
-  const gananciaEstimada = totalMes * margenEstimado;
-  const costoEstimado = totalMes - gananciaEstimada;
+  const clave = (p, f) => `${p}|${f}`.toLowerCase().trim();
+  const mapaCostos = new Map(costos.map((c) => [clave(c.producto, c.formato), Number(c.costo)]));
+  let ventaConCosto = 0, costoReal = 0;
+  ventasMes.forEach((v) => (v.comprobantes_ventas_items || []).forEach((i) => {
+    const c = mapaCostos.get(clave(i.producto, i.formato));
+    if (c === undefined) return;
+    // El descuento del comprobante se reparte entre sus productos.
+    const factor = Number(v.subtotal) > 0 ? Number(v.total) / Number(v.subtotal) : 1;
+    ventaConCosto += Number(i.subtotal || 0) * factor;
+    costoReal += c * Number(i.cantidad || 0);
+  }));
+  const hayCostos = ventaConCosto > 0;
+  const gananciaEstimada = hayCostos ? ventaConCosto - costoReal : totalMes * 0.3;
+  const costoEstimado = hayCostos ? costoReal : totalMes * 0.7;
   const roiEstimado = costoEstimado > 0 ? (gananciaEstimada / costoEstimado) * 100 : 0;
+  const margenReal = hayCostos ? (gananciaEstimada / ventaConCosto) * 100 : 30;
+  const notaCostos = hayCostos ? `Margen ${margenReal.toFixed(1)}% · con costo en ${pesos(ventaConCosto)} de ${pesos(totalMes)}` : "Supone 30% de margen: cargá los costos para ver el real";
   // ROAS requiere gasto publicitario y ventas atribuidas a campañas; no se inventa un valor.
   const roasDisponible = false;
   const cobradoTotal = ventas.reduce((s, v) => s + Number(v.abonado || 0), 0);
@@ -92,7 +107,7 @@ export default function AdminDashboard() {
   const nombreMes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" }).format(inicioMes);
   function exportarExcel() {
     const tasaProyeccion=variacion===null?0:Math.max(-0.5,Math.min(0.5,variacion));
-    const filas = [["Mes","Ventas registradas","Comprobantes","Dinero cobrado","Pendiente de cobro","Ganancia bruta estimada (30% sobre venta)","Costo estimado","ROI estimado","ROAS","Variación vs mes anterior","Proyección próximo mes","Proyección +2 meses","Proyección +3 meses","Tipo de dato"], [nombreMes,totalMes,ventasMes.length,cobradoMes,pendienteMes,gananciaEstimada,costoEstimado,`${roiEstimado.toFixed(2)}%`,"Sin conectar Meta Ads",variacion===null?"Sin base":`${(variacion*100).toFixed(1)}%`,proyeccion,proyeccion*(1+tasaProyeccion),proyeccion*Math.pow(1+tasaProyeccion,2),"Estimaciones, no ventas reales"]];
+    const filas = [["Mes","Ventas registradas","Comprobantes","Dinero cobrado","Pendiente de cobro","Ganancia bruta","Costo estimado","ROI estimado","ROAS","Variación vs mes anterior","Proyección próximo mes","Proyección +2 meses","Proyección +3 meses","Tipo de dato"], [nombreMes,totalMes,ventasMes.length,cobradoMes,pendienteMes,gananciaEstimada,costoEstimado,`${roiEstimado.toFixed(2)}%`,"Sin conectar Meta Ads",variacion===null?"Sin base":`${(variacion*100).toFixed(1)}%`,proyeccion,proyeccion*(1+tasaProyeccion),proyeccion*Math.pow(1+tasaProyeccion,2),"Estimaciones, no ventas reales"]];
     filas.push([], ["Comprobante","Fecha","Cliente ID","Total","Cobrado","Saldo","Forma de pago"]);
     ventasMes.forEach(v=>filas.push([v.numero,new Date(v.creado_en).toLocaleDateString("es-AR"),v.cliente_id||"",Number(v.total||0),Number(v.abonado||0),Math.max(0,Number(v.total||0)-Number(v.abonado||0)),v.forma_pago||""]));
     filas.push([], ["Recomendaciones"], ...recomendaciones.map(r=>[r]));
@@ -153,11 +168,11 @@ export default function AdminDashboard() {
           <article className="admin-kpi"><div className="admin-kpi-top"><span>Registrado esta semana</span><i>▥</i></div><strong>{pesos(total(ventasSemana))}</strong><small>{ventasSemana.length} operaciones registradas desde el lunes</small></article>
           <article className="admin-kpi"><div className="admin-kpi-top"><span>Dinero cobrado</span><i>✓</i></div><strong>{pesos(cobradoTotal)}</strong><small>Importe efectivamente recibido</small></article>
           <article className="admin-kpi"><div className="admin-kpi-top"><span>Pendiente de cobro</span><i>◷</i></div><strong>{pesos(pendienteTotal)}</strong><small>Saldo que todavía falta ingresar</small></article>
-          <article className="admin-kpi admin-kpi-estimate"><div className="admin-kpi-top"><span>Ganancia bruta estimada</span><i>≈</i></div><strong>{pesos(gananciaEstimada)}</strong><small>30% de las ventas · margen sobre precio de venta</small></article>
-          <article className="admin-kpi admin-kpi-estimate"><div className="admin-kpi-top"><span>ROI estimado</span><i>↗</i></div><strong>{roiEstimado.toFixed(2)}%</strong><small>Ganancia estimada ÷ costo estimado</small></article>
+          <article className="admin-kpi admin-kpi-estimate"><div className="admin-kpi-top"><span>Ganancia bruta estimada</span><i>≈</i></div><strong>{pesos(gananciaEstimada)}</strong><small>{notaCostos}</small><small hidden> · margen sobre precio de venta</small></article>
+          <article className="admin-kpi admin-kpi-estimate"><div className="admin-kpi-top"><span>ROI estimado</span><i>↗</i></div><strong>{roiEstimado.toFixed(2)}%</strong><small>Ganancia ÷ costo</small></article>
           <article className="admin-kpi admin-kpi-unavailable"><div className="admin-kpi-top"><span>ROAS de publicidad</span><i>◎</i></div><strong>Sin conectar</strong><small>Requiere Meta Ads y ventas atribuidas a campañas</small></article>
         </div>}
-        <p className="admin-kpi-disclaimer">ROI y ganancia son estimaciones con margen bruto del 30% sobre ventas. No descuentan gastos, impuestos, fletes ni comisiones. El ROAS se mostrará cuando se conecte Meta Ads y se disponga de ventas atribuidas a anuncios.</p>
+        <p className="admin-kpi-disclaimer">La ganancia usa tus costos de compra cuando están cargados. No descuentan gastos, impuestos, fletes ni comisiones. El ROAS se mostrará cuando se conecte Meta Ads y se disponga de ventas atribuidas a anuncios.</p>
       </section>
 
       <section className="admin-dashboard-lower">
